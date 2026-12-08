@@ -107,6 +107,19 @@ describe('useSessionEngine', () => {
     expect(sessionsOn(focusChime.endsAt)).toBe(1)
   })
 
+  it('lets the chime ring when a timer ends the session before the audio marker fires', () => {
+    vi.useFakeTimers()
+    const fake = createFakeScheduler()
+    render(<EngineHost scheduler={fake.scheduler} />)
+    act(() => timer().start(Date.now()))
+    const focusChime = fake.latest()
+    // The audio clock runs a little behind Date.now(), so the once-a-second recheck
+    // reaches endsAt before the marker does. onDue is never called here.
+    act(() => vi.advanceTimersByTime(focusChime.endsAt - Date.now()))
+    expect(timer().timer.phase).toBe('shortBreak')
+    expect(focusChime.cancel).not.toHaveBeenCalled()
+  })
+
   it('records a session that ended while the page was closed, and leaves the break ready', () => {
     const endedAt = Date.now() - 60_000
     timer().start(endedAt - 25 * 60_000)

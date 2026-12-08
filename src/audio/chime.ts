@@ -125,17 +125,10 @@ export function scheduleChimeNodes(
     scheduleNote(ctx, output, frequency, whenSeconds + index * NOTE_GAP_SECONDS, NOTE_DECAY_SECONDS[index] ?? 0),
   )
   const marker = scheduleMarker(ctx, whenSeconds)
-
-  let hasStarted = false
-  marker.onended = () => {
-    hasStarted = true
-    onDue()
-  }
+  marker.onended = onDue
 
   return {
     cancel() {
-      // Finishing the session cancels its chime; once the notes are playing, let them ring.
-      if (hasStarted) return
       marker.onended = null
       for (const source of [...notes, marker]) source.stop()
     },

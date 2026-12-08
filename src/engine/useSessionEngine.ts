@@ -31,16 +31,20 @@ function watchRunningSession(scheduler: ChimeScheduler): () => void {
   const { timer } = useTimerStore.getState()
   if (timer.status !== 'running' || timer.endsAt === null) return NOTHING_TO_STOP
 
+  const { endsAt } = timer
   const kind = timer.phase === 'focus' ? 'focusEnd' : 'breakEnd'
   const volume = useSettingsStore.getState().settings.chimeVolume
-  const chime = scheduler.schedule(kind, timer.endsAt, volume, completeIfDueNow)
-  const fallback = window.setTimeout(completeIfDueNow, timer.endsAt - Date.now() + FALLBACK_GRACE_MS)
+  const chime = scheduler.schedule(kind, endsAt, volume, completeIfDueNow)
+  const fallback = window.setTimeout(completeIfDueNow, endsAt - Date.now() + FALLBACK_GRACE_MS)
   const recheck = window.setInterval(completeIfClockSaysDue, RECHECK_INTERVAL_MS)
   // A laptop waking from sleep may run nothing until the tab is looked at again.
   document.addEventListener('visibilitychange', completeIfDueNow)
 
   return () => {
-    chime.cancel()
+    // Pause, reset and skip silence the chime; a session that reached its end keeps it,
+    // whichever signal ended it. The audio clock runs a little behind Date.now(), so in
+    // a visible tab the recheck usually ends the session just before the chime starts.
+    if (Date.now() < endsAt) chime.cancel()
     window.clearTimeout(fallback)
     window.clearInterval(recheck)
     document.removeEventListener('visibilitychange', completeIfDueNow)

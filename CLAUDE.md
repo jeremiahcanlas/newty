@@ -29,11 +29,13 @@ Vite 8, React 19, TypeScript 7 (strict), Tailwind CSS 4, Zustand 5, Vitest 5 wit
 - **Pink text** uses `text-emphasis`, and **focus outlines** use `outline-ring`; neither uses `focus`. The light theme's `focus` pink is for the timer ring and is too light for text or outlines (2.98:1). `src/test/focusRing.test.ts` checks the outline contrast in both themes and that no component outlines with `focus`.
 - **Dialogs** build on `src/components/dialogs/Dialog.tsx`, a native `<dialog>` opened with `showModal()`: the browser traps focus, makes the page inert and turns Escape into a `cancel` event, which Dialog hands to `onClose`. Keyboard shortcuts pause while any dialog is open. jsdom has no `showModal()`, so `src/test/setup.ts` stubs it, and tests fire `cancel` themselves to stand in for Escape.
 - **Ending a session** goes through `completeSessionIfDue` (`src/engine/completeSession.ts`) only. `useSessionEngine` calls it from three signals, because none is reliable alone:
-  1. the chime's silent marker node ending on the Web Audio clock: exact, but only once audio has been unlocked by a click or key press;
+  1. the chime's silent marker node ending on the Web Audio clock: on time even in background tabs, but only once audio has been unlocked by a click or key press;
   2. a fallback `setTimeout` 250 ms after `endsAt`: works without audio, but browsers throttle timers in background tabs;
   3. `visibilitychange`: catches up when the tab comes back.
 
   Every signal fires once, so while a session runs the engine also checks the in-memory timer every second, in case a signal arrived before `Date.now()` reached `endsAt` (a wall clock that stepped back after waking). And when a session is already running before audio is unlocked (a reload mid-session), the engine schedules the chime again through `scheduler.onReady` after the first click or key press.
+
+  The engine cancels the chime only while `Date.now()` is short of `endsAt`, so pause, reset and skip silence it but a finished session always rings, whichever signal ended it. The audio clock runs a little behind `Date.now()` (a new AudioContext reads 0 until the sound hardware starts, and the two clocks drift), so in a visible tab the once-a-second check usually ends the session 100–200 ms before the marker fires. Cancelling on every completion silenced the chime in visible tabs while it still played in hidden ones, where Chrome delays timers.
   On load it also runs once with `stale: true`, to close a session that ended while the tab was shut, without auto-starting the next one or notifying. Several signals can fire for one session, and every open tab runs the same engine, so completion must stay idempotent: it first reloads the stores from localStorage, then checks that the session is due and that `lastRecordedSessionId` isn't this session before recording anything.
 
 ## PWA

@@ -96,15 +96,6 @@ describe('scheduleChimeNodes', () => {
     for (const source of fake.sources) expect(source.stopCalls.at(-1)).toBeUndefined()
     expect(fake.marker()?.onended).toBeNull()
   })
-
-  it('lets a chime that has started ring out when cancelled afterwards', () => {
-    const fake = createFakeContext()
-    const chime = scheduleChimeNodes(fake.context, 'focusEnd', 12, 0.5, vi.fn())
-    fake.marker()?.onended?.(new Event('ended'))
-    const stopsBefore = fake.sources.map((source) => source.stopCalls.length)
-    chime.cancel()
-    expect(fake.sources.map((source) => source.stopCalls.length)).toEqual(stopsBefore)
-  })
 })
 
 describe('audio unlocking', () => {
