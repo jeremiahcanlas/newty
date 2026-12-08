@@ -1,0 +1,132 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400&display=swap" rel="stylesheet">
+
+<style>
+  .cards { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card-image.phone { aspect-ratio: auto; padding: 1.25rem; background: var(--bg-tertiary); }
+  .screen {
+    width: 280px; height: 540px; margin: 0 auto; border-radius: 28px; overflow: hidden;
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    background: radial-gradient(circle at 50% 40%, #2b2550 0%, #161b33 62%);
+    color: #8a8fb5; font-family: 'Lexend', sans-serif;
+  }
+  .screen header { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 22px 22px 0; }
+  .wm { color: #f7c2e6; font-weight: 200; font-size: 22px; letter-spacing: 1.5px; }
+  .mode { font-size: 12px; font-weight: 300; }
+  .dots { display: flex; gap: 7px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; display: block; border: 1px solid #f7c2e6; }
+  .dots i.on { background: #f7c2e6; }
+  .time { color: #f7c2e6; font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 40px rgba(247,194,230,.3); }
+  .task { font-size: 13px; font-weight: 300; }
+  .pause { all: unset; cursor: pointer; text-align: center; width: 150px; padding: 13px 0; border: 1px solid #4a4f78; border-radius: 4px; color: #e9e6f5; font-weight: 300; letter-spacing: 1px; font-size: 14px; }
+  .screen nav { display: flex; gap: 22px; margin-top: auto; padding-bottom: 24px; font-size: 13px; font-weight: 300; }
+
+  /* 1: pie below */
+  .v1 .dots { margin-top: 26px; }
+  .v1 > svg { margin-top: 14px; }
+  .v1 .time { font-size: 58px; margin-top: 12px; }
+  .v1 .task { margin-top: 8px; }
+  .v1 .pause { margin-top: 20px; }
+
+  /* 2 and 3: digits inside the dial */
+  .dial-wrap { position: relative; width: 236px; height: 236px; margin-top: 40px; }
+  .dial-wrap svg { position: absolute; inset: 0; }
+  .dial-wrap .inside { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .dial-wrap .time { font-size: 56px; }
+  .v2 .task, .v3 .task { margin-top: 18px; }
+  .v2 .pause, .v3 .pause { margin-top: 26px; }
+
+  .card-body .memorable { margin-top: .5rem; color: var(--text-primary); font-size: .85rem; }
+</style>
+
+<h2>Night shift with the dial: which way should they combine?</h2>
+<p class="subtitle">All three use Night shift's colors, type and lowercase voice. In each one the dial face stands for 60 minutes, like a desk timer, so the size of the pink part is the real time left. You drag it to set the time in whole minutes, and arrow keys work too. The difference is how the dial and the big number share the screen.</p>
+
+<div class="cards">
+  <div class="card" data-choice="pie-below" onclick="toggleSelect(this)">
+    <div class="card-image phone">
+      <div class="screen v1">
+        <header><span class="wm">newty</span><span class="mode">focus</span></header>
+        <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <svg width="176" height="176" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="92" fill="none" stroke="#3a3f68" stroke-width="6" stroke-dasharray="1 8.634" transform="rotate(-90 100 100)"/>
+          <circle cx="100" cy="100" r="92" fill="none" stroke="#8a8fb5" stroke-width="9" stroke-dasharray="1.5 46.67" transform="rotate(-90 100 100)"/>
+          <circle cx="100" cy="100" r="80" fill="#1f2444"/>
+          <path d="M100 100 L100 20 A80 80 0 0 1 174.1 130.2 Z" fill="#f7c2e6"/>
+          <circle cx="100" cy="100" r="9" fill="#161b33" stroke="#f7c2e6" stroke-width="3"/>
+        </svg>
+        <div class="time">18:42</div>
+        <div class="task">writing the case study</div>
+        <button class="pause">pause</button>
+        <nav><span>tasks</span><span>stats</span><span>settings</span></nav>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>1. Pie above the number</h3>
+      <p>C's dial as it was, recolored: a solid pink wedge with the countdown underneath, a little smaller than in Night shift.</p>
+      <p class="memorable">Closest to the dial you liked. The number loses some of its size.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="ring-around" onclick="toggleSelect(this)">
+    <div class="card-image phone">
+      <div class="screen v2">
+        <header><span class="wm">newty</span><span class="mode">focus</span></header>
+        <div class="dial-wrap">
+          <svg width="236" height="236" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="96" fill="none" stroke="#3a3f68" stroke-width="5" stroke-dasharray="1 9.053" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="96" fill="none" stroke="#8a8fb5" stroke-width="8" stroke-dasharray="1.5 48.77" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="84" fill="none" stroke="#262b4f" stroke-width="5"/>
+            <path d="M100 16 A84 84 0 0 1 177.8 131.7" fill="none" stroke="#f7c2e6" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="177.8" cy="131.7" r="8" fill="#f7c2e6"/>
+            <circle cx="177.8" cy="131.7" r="14" fill="rgba(247,194,230,.18)"/>
+          </svg>
+          <div class="inside">
+            <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+            <div class="time">18:42</div>
+          </div>
+        </div>
+        <div class="task">writing the case study</div>
+        <button class="pause">pause</button>
+        <nav><span>tasks</span><span>stats</span><span>settings</span></nav>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>2. Ring around the number</h3>
+      <p>The wedge becomes a thin pink arc around Night shift's big glowing number. You set the time by dragging the knob at the end of the arc.</p>
+      <p class="memorable">Keeps both memorable parts at full strength. Lighter than the solid pie. My pick.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="soft-pie" onclick="toggleSelect(this)">
+    <div class="card-image phone">
+      <div class="screen v3">
+        <header><span class="wm">newty</span><span class="mode">focus</span></header>
+        <div class="dial-wrap">
+          <svg width="236" height="236" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="96" fill="none" stroke="#3a3f68" stroke-width="5" stroke-dasharray="1 9.053" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="96" fill="none" stroke="#8a8fb5" stroke-width="8" stroke-dasharray="1.5 48.77" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="86" fill="#1d2240"/>
+            <path d="M100 100 L100 14 A86 86 0 0 1 179.6 132.5 Z" fill="rgba(247,194,230,.16)"/>
+            <path d="M100 14 A86 86 0 0 1 179.6 132.5" fill="none" stroke="#f7c2e6" stroke-width="2.5"/>
+            <circle cx="179.6" cy="132.5" r="6" fill="#f7c2e6"/>
+          </svg>
+          <div class="inside">
+            <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+            <div class="time">18:42</div>
+          </div>
+        </div>
+        <div class="task">writing the case study</div>
+        <button class="pause">pause</button>
+        <nav><span>tasks</span><span>stats</span><span>settings</span></nav>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>3. Soft pie behind the number</h3>
+      <p>The wedge stays a pie but turns see-through, filling the face behind the big number, with a bright pink edge.</p>
+      <p class="memorable">Most "desk timer" while keeping the big number. The busiest of the three.</p>
+    </div>
+  </div>
+</div>

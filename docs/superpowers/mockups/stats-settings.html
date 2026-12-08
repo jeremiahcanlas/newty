@@ -1,0 +1,149 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400&display=swap" rel="stylesheet">
+
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(600px, 1fr)); gap: 1.25rem; }
+  .item h3 { margin: .8rem 0 .25rem; }
+  .item p { color: var(--text-secondary); font-size: .85rem; margin: 0; }
+
+  .scr {
+    position: relative; overflow: hidden; font-family: 'Lexend', sans-serif; color: #8a8fb5;
+    background: radial-gradient(circle at 28% 40%, #2b2550 0%, #161b33 60%);
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    width: 600px; height: 460px; border-radius: 10px;
+  }
+  .wm { position: absolute; top: 14px; left: 16px; color: #f7c2e6; font-weight: 200; font-size: 17px; letter-spacing: 1.2px; }
+  .nav { position: absolute; bottom: 16px; left: 0; width: 310px; display: flex; justify-content: center; gap: 18px; font-size: 10.5px; font-weight: 300; }
+  .nav .on { color: #f7c2e6; }
+  .ring { position: absolute; left: 60px; top: 92px; width: 190px; height: 190px; }
+  .ring svg { width: 100%; height: 100%; overflow: visible; }
+  .ring .t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #f7c2e6; font-weight: 200; font-size: 42px; font-variant-numeric: tabular-nums; text-shadow: 0 0 30px rgba(247,194,230,.3); }
+  .ctrl { position: absolute; left: 84px; top: 306px; display: flex; align-items: center; gap: 12px; font-size: 10px; font-weight: 300; }
+  .ctrl b { font-weight: 300; color: #e9e6f5; border: 1px solid #4a4f78; border-radius: 3px; padding: 6px 18px; letter-spacing: .8px; }
+
+  .panel { position: absolute; top: 0; right: 0; bottom: 0; width: 290px; border-left: 1px solid #2e3460; padding: 40px 24px 0; font-weight: 300; font-size: 11px; color: #b4b8d6; }
+  .ph { color: #f7c2e6; font-size: 15px; font-weight: 200; letter-spacing: 1px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: baseline; }
+  .ph span { font-size: 10px; color: #8a8fb5; letter-spacing: 0; }
+
+  /* stats */
+  .panel p.lead { font-size: 13px; line-height: 1.55; color: #d9dbef; margin: 0 0 6px; }
+  .lead em { font-style: normal; color: #f7c2e6; }
+  .panel p.sub { color: #8a8fb5; font-size: 11px; line-height: 1.5; margin: 0 0 22px; }
+  .chart-title { color: #b4b8d6; font-size: 11px; margin-bottom: 10px; }
+  .chart { position: relative; height: 140px; }
+  .chart .grid { position: absolute; left: 0; right: 0; border-top: 1px solid #262b4f; }
+  .chart .grid span { position: absolute; right: 0; top: -13px; font-size: 9px; color: #6c7199; }
+  .bars { position: absolute; left: 0; right: 26px; bottom: 0; top: 0; display: flex; align-items: flex-end; gap: 2px; padding: 0 2px; }
+  .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; position: relative; }
+  .bar i { display: block; width: 18px; background: #db74b4; border-radius: 4px 4px 0 0; }
+  .bar .val { font-size: 9.5px; color: #d9dbef; margin-bottom: 4px; }
+  .bar.zero i { height: 2px !important; background: #3a3f68; border-radius: 1px; }
+  .days { display: flex; padding: 6px 28px 0 2px; gap: 2px; font-size: 9.5px; color: #8a8fb5; }
+  .days span { flex: 1; text-align: center; }
+  .days .today { color: #d9dbef; }
+  .tablelink { margin-top: 14px; font-size: 10px; color: #8a8fb5; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* settings */
+  .group { margin-bottom: 14px; }
+  .group .gl { color: #8a8fb5; font-size: 10px; margin-bottom: 6px; }
+  .set { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; color: #d9dbef; }
+  .step { display: flex; align-items: center; gap: 10px; color: #d9dbef; font-variant-numeric: tabular-nums; }
+  .step b { font-weight: 300; width: 18px; height: 18px; border: 1px solid #3a3f68; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; color: #8a8fb5; font-size: 12px; }
+  .sw { width: 26px; height: 14px; border-radius: 999px; background: #2e3460; position: relative; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #8a8fb5; }
+  .sw.on { background: #db74b4; }
+  .sw.on::after { left: 14px; background: #161b33; }
+  .seg { display: flex; border: 1px solid #3a3f68; border-radius: 3px; overflow: hidden; font-size: 10px; }
+  .seg span { padding: 3px 8px; color: #8a8fb5; }
+  .seg span.on { background: #2e3460; color: #f7c2e6; }
+  .vol { width: 80px; height: 2px; background: #3a3f68; position: relative; }
+  .vol::before { content: ""; position: absolute; left: 0; top: 0; height: 2px; width: 60%; background: #db74b4; }
+  .vol::after { content: ""; position: absolute; left: calc(60% - 5px); top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #f7c2e6; }
+  .danger { color: #e9a3b8; font-size: 10.5px; margin-top: 2px; }
+  .keys { color: #8a8fb5; font-size: 10px; margin-top: 8px; }
+  .keys kbd { font-family: inherit; border: 1px solid #3a3f68; border-radius: 3px; padding: 0 4px; color: #b4b8d6; }
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="dial">
+      <circle cx="100" cy="100" r="96" fill="none" stroke="#3a3f68" stroke-width="5" stroke-dasharray="1 9.053" transform="rotate(-90 100 100)"/>
+      <circle cx="100" cy="100" r="96" fill="none" stroke="#8a8fb5" stroke-width="8" stroke-dasharray="1.5 48.77" transform="rotate(-90 100 100)"/>
+      <circle cx="100" cy="100" r="84" fill="none" stroke="#262b4f" stroke-width="5"/>
+      <path d="M100 16 A84 84 0 0 1 177.8 131.7" fill="none" stroke="#f7c2e6" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="177.8" cy="131.7" r="9" fill="#f7c2e6"/>
+    </g>
+  </defs>
+</svg>
+
+<h2>What goes in stats and settings?</h2>
+<p class="subtitle">Both open beside the timer, the same way as tasks. This is the content I'm proposing; tell me what to add, drop or change. Example data: today is Tuesday.</p>
+
+<div class="pair">
+  <div class="item">
+    <div class="scr">
+      <div class="wm">newty</div>
+      <div class="ring"><svg viewBox="0 0 200 200"><use href="#dial"/></svg><div class="t">18:42</div></div>
+      <div class="ctrl"><span>reset</span><b>pause</b><span>skip</span></div>
+      <div class="nav"><span>tasks</span><span class="on">stats</span><span>settings</span></div>
+      <div class="panel">
+        <div class="ph">stats <span>close</span></div>
+        <p class="lead">Today you focused for <em>1 h 15 m</em> across 3 sessions.</p>
+        <p class="sub">3 days in a row. Best day this week: Friday, 2 h 5 m.</p>
+        <div class="chart-title">Focus minutes, last 7 days</div>
+        <div class="chart">
+          <div class="grid" style="bottom:0"></div>
+          <div class="grid" style="bottom:50%"><span>60</span></div>
+          <div class="grid" style="bottom:100%"><span>120</span></div>
+          <div class="bars">
+            <div class="bar"><i style="height:83%"></i></div>
+            <div class="bar"><i style="height:42%"></i></div>
+            <div class="bar"><span class="val">125</span><i style="height:100%"></i></div>
+            <div class="bar zero"><i></i></div>
+            <div class="bar"><i style="height:21%"></i></div>
+            <div class="bar"><i style="height:62%"></i></div>
+            <div class="bar"><span class="val">75</span><i style="height:62%"></i></div>
+          </div>
+        </div>
+        <div class="days"><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>M</span><span class="today">today</span></div>
+        <div class="tablelink">show as a table</div>
+      </div>
+    </div>
+    <h3>Stats</h3>
+    <p>A sentence instead of number tiles, then one bar chart of the last 7 days. Hovering or tapping a bar shows that day's minutes and sessions. Only today's bar and the best day are labeled. "Show as a table" gives screen-reader users the same numbers.</p>
+  </div>
+
+  <div class="item">
+    <div class="scr">
+      <div class="wm">newty</div>
+      <div class="ring"><svg viewBox="0 0 200 200"><use href="#dial"/></svg><div class="t">18:42</div></div>
+      <div class="ctrl"><span>reset</span><b>pause</b><span>skip</span></div>
+      <div class="nav"><span>tasks</span><span>stats</span><span class="on">settings</span></div>
+      <div class="panel" style="padding-top:36px">
+        <div class="ph" style="margin-bottom:10px">settings <span>close</span></div>
+        <div class="group">
+          <div class="gl">Timer</div>
+          <div class="set">Focus <span class="step"><b>−</b>25 min<b>+</b></span></div>
+          <div class="set">Short break <span class="step"><b>−</b>5 min<b>+</b></span></div>
+          <div class="set">Long break <span class="step"><b>−</b>15 min<b>+</b></span></div>
+          <div class="set">Long break after <span class="step"><b>−</b>4 sessions<b>+</b></span></div>
+        </div>
+        <div class="group">
+          <div class="gl">Flow</div>
+          <div class="set">Start breaks on their own <span class="sw on"></span></div>
+          <div class="set">Start focus on its own <span class="sw"></span></div>
+        </div>
+        <div class="group">
+          <div class="gl">Alerts</div>
+          <div class="set">Chime volume <span class="vol"></span></div>
+          <div class="set">Desktop notifications <span class="sw on"></span></div>
+          <div class="set">Theme <span class="seg"><span class="on">system</span><span>light</span><span>dark</span></span></div>
+        </div>
+        <div class="set" style="padding-top:2px"><span class="danger">Clear all tasks and stats</span><span class="keys" style="margin:0">Shortcuts <kbd>?</kbd></span></div>
+      </div>
+    </div>
+    <h3>Settings</h3>
+    <p>Session lengths (dragging the ring also changes the focus length), whether the next session starts on its own, the end-of-session chime, notifications and theme. Clearing data asks to confirm first. Pressing ? anywhere lists the keyboard shortcuts (space to start or pause, r to reset, s to skip). The chime is generated in the browser, so there is no sound file to host or license.</p>
+  </div>
+</div>

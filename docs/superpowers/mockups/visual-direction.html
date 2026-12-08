@@ -1,0 +1,126 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400&family=Familjen+Grotesk:wght@400;500;600&family=Red+Hat+Display:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  .cards { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card-image.phone { aspect-ratio: auto; padding: 1.25rem; background: var(--bg-tertiary); }
+  .screen {
+    width: 280px; height: 540px; margin: 0 auto; border-radius: 28px; overflow: hidden;
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18);
+  }
+  .screen header { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 22px 22px 0; }
+  .screen nav { display: flex; gap: 22px; margin-top: auto; padding-bottom: 26px; font-size: 13px; }
+  .screen button { all: unset; cursor: pointer; text-align: center; }
+  .dots { display: flex; gap: 7px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+
+  /* A: night shift */
+  .a { background: radial-gradient(circle at 50% 42%, #2b2550 0%, #161b33 62%); color: #8a8fb5; font-family: 'Lexend', sans-serif; }
+  .a .wm { color: #f7c2e6; font-weight: 200; font-size: 22px; letter-spacing: 1.5px; }
+  .a .mode { font-size: 12px; font-weight: 300; }
+  .a .dots { margin-top: 112px; }
+  .a .dots i { border: 1px solid #f7c2e6; }
+  .a .dots i.on { background: #f7c2e6; }
+  .a .time { color: #f7c2e6; font-weight: 200; font-size: 84px; line-height: 1; margin-top: 18px; font-variant-numeric: tabular-nums; text-shadow: 0 0 40px rgba(247,194,230,.25); }
+  .a .task { font-size: 13px; font-weight: 300; margin-top: 14px; }
+  .a button { margin-top: 34px; width: 150px; padding: 14px 0; border: 1px solid #4a4f78; border-radius: 4px; color: #e9e6f5; font-weight: 300; letter-spacing: 1px; font-size: 14px; }
+  .a nav { color: #8a8fb5; font-weight: 300; }
+
+  /* B: tide */
+  .b { background: #e8edf1; color: #1e3557; font-family: 'Familjen Grotesk', sans-serif; }
+  .b .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: #1e3557; }
+  .b .wm { font-weight: 600; font-size: 20px; }
+  .b .mode { font-size: 12px; color: #557c93; }
+  .b .time { position: absolute; left: 22px; bottom: calc(62% + 6px); font-size: 64px; font-weight: 500; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  .b .task { position: absolute; left: 22px; bottom: calc(62% - 26px); font-size: 13px; color: #b9cbd8; }
+  .b .dots { position: absolute; right: 22px; bottom: calc(62% + 14px); }
+  .b .dots i { background: #b8c6d1; }
+  .b .dots i.on { background: #1e3557; }
+  .b .bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; }
+  .b button { width: 236px; padding: 15px 0; background: #e8edf1; color: #1e3557; border-radius: 999px; font-weight: 600; font-size: 15px; margin-bottom: 26px; }
+  .b nav { color: #9fb6c7; margin-top: 0; }
+
+  /* C: dial */
+  .c { background: #f3f2f7; color: #2b3a67; font-family: 'Red Hat Display', sans-serif; }
+  .c .wm { font-weight: 700; font-size: 20px; letter-spacing: -.3px; }
+  .c .mode { font-size: 12px; color: #7d84a6; }
+  .c > svg { margin-top: 26px; width: 176px; height: 176px; }
+  .c .time { font-size: 38px; font-weight: 500; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .c .task { font-size: 13px; color: #7d84a6; margin-top: 4px; }
+  .c .hint { font-size: 11px; color: #a3a8c2; margin-top: 6px; }
+  .c button { margin-top: 16px; width: 56px; height: 56px; border-radius: 50%; background: #2b3a67; color: #f3f2f7; display: flex; align-items: center; justify-content: center; }
+  .c nav { color: #7d84a6; }
+
+  .card-body .memorable { margin-top: .5rem; color: var(--text-primary); font-size: .85rem; }
+</style>
+
+<h2>Which direction feels right for newty?</h2>
+<p class="subtitle">The same moment in each: 18:42 left in the second focus session, working on one task. Tasks, stats and settings stay behind the three links at the bottom, so the timer is all you see. Every direction gets both a light and a dark mode; each is shown here in the mode it looks best in. Click one to pick it, or tell me what to mix.</p>
+
+<div class="cards">
+  <div class="card" data-choice="night-shift" onclick="toggleSelect(this)">
+    <div class="card-image phone">
+      <div class="screen a">
+        <header><span class="wm">newty</span><span class="mode">focus</span></header>
+        <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="time">18:42</div>
+        <div class="task">writing the case study</div>
+        <button>pause</button>
+        <nav><span>tasks</span><span>stats</span><span>settings</span></nav>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. Night shift</h3>
+      <p>The original newty, grown up: the lowercase voice, your blush pink on deep indigo, and huge, thin countdown digits with a soft glow. Lexend, a typeface designed for easy reading.</p>
+      <p class="memorable">The memorable part: the big glowing number. The safest choice, and clearly still "newty."</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="tide" onclick="toggleSelect(this)">
+    <div class="card-image phone">
+      <div class="screen b">
+        <div class="fill"></div>
+        <header><span class="wm">newty</span><span class="mode">focus</span></header>
+        <div class="time">18:42</div>
+        <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="task">writing the case study</div>
+        <div class="bottom">
+          <button>Pause</button>
+          <nav><span>Tasks</span><span>Stats</span><span>Settings</span></nav>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. Tide</h3>
+      <p>The whole screen is the timer. Navy (from the original's light mode) fills the screen like a tide and drains as the session runs down, and the time rides on the waterline. Breaks drain in a pale sea-glass color.</p>
+      <p class="memorable">The memorable part: you can read how much is left from across the room. The boldest and most unusual of the three.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="dial" onclick="toggleSelect(this)">
+    <div class="card-image phone">
+      <div class="screen c">
+        <header><span class="wm">newty</span><span class="mode">focus</span></header>
+        <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="92" fill="none" stroke="#c9cbdb" stroke-width="6" stroke-dasharray="1 8.634" transform="rotate(-90 100 100)"/>
+          <circle cx="100" cy="100" r="92" fill="none" stroke="#7d84a6" stroke-width="9" stroke-dasharray="1.5 46.67" transform="rotate(-90 100 100)"/>
+          <circle cx="100" cy="100" r="80" fill="#e6e5ee"/>
+          <path d="M100 100 L100 20 A80 80 0 0 1 174.1 130.2 Z" fill="#2b3a67"/>
+          <circle cx="100" cy="100" r="10" fill="#f3f2f7" stroke="#2b3a67" stroke-width="3"/>
+        </svg>
+        <div class="time">18:42</div>
+        <div class="task">writing the case study</div>
+        <div class="hint">Drag the dial to set the time</div>
+        <button aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1" fill="#f3f2f7"/><rect x="11" y="2" width="4" height="14" rx="1" fill="#f3f2f7"/></svg></button>
+        <nav><span>Tasks</span><span>Stats</span><span>Settings</span></nav>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. Dial</h3>
+      <p>A shrinking wedge, like a desk timer. You set the time by dragging the dial instead of pressing + and −. Cool lilac-white with indigo.</p>
+      <p class="memorable">The memorable part: setting the time by turning the dial. The most hands-on to use and the most code to get right on touch screens.</p>
+    </div>
+  </div>
+</div>

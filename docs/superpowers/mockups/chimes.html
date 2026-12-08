@@ -1,0 +1,114 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400&display=swap" rel="stylesheet">
+
+<style>
+  .chimes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  .chime { background: #161b33; color: #b4b8d6; border-radius: 14px; padding: 1.4rem; font-family: 'Lexend', sans-serif; cursor: pointer; border: 2px solid transparent; }
+  .chime.selected { border-color: #f7c2e6; }
+  .chime h3 { color: #f7c2e6; font-weight: 200; font-size: 1.3rem; letter-spacing: 1px; margin: 0 0 .4rem; }
+  .chime p { font-size: .85rem; font-weight: 300; line-height: 1.5; margin: 0 0 1rem; color: #b4b8d6; }
+  .chime .btns { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .chime button { font-family: inherit; font-weight: 300; font-size: .85rem; letter-spacing: .5px; color: #e9e6f5; background: transparent; border: 1px solid #4a4f78; border-radius: 4px; padding: .55rem .9rem; cursor: pointer; }
+  .chime button:hover { border-color: #f7c2e6; }
+  .chime button:focus-visible { outline: 2px solid #f7c2e6; outline-offset: 2px; }
+  .chime button.break { border-color: #4a6b80; }
+  .test { margin-top: 1.25rem; background: var(--bg-secondary); border-radius: 12px; padding: 1rem 1.2rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .test button { font: inherit; padding: .5rem .9rem; border-radius: 6px; border: 1px solid var(--text-tertiary); background: transparent; color: var(--text-primary); cursor: pointer; }
+  .test span { color: var(--text-secondary); font-size: .9rem; }
+</style>
+
+<h2>Listen to three generated chimes</h2>
+<p class="subtitle">All three are made in the browser with code, so there are no sound files. Each has a "focus ends" and a "break ends" version, so you can tell which one finished without looking. Turn your volume up a little, then click a card to pick it.</p>
+
+<div class="chimes">
+  <div class="chime" data-choice="soft-bell" onclick="toggleSelect(this)">
+    <h3>soft bell</h3>
+    <p>A small struck bell with a clear tone that fades over about 3 seconds. Gentle but hard to miss. The break version is a little higher.</p>
+    <div class="btns">
+      <button onclick="event.stopPropagation(); play('bell','focus')">focus ends</button>
+      <button class="break" onclick="event.stopPropagation(); play('bell','break')">break ends</button>
+    </div>
+  </div>
+
+  <div class="chime" data-choice="singing-bowl" onclick="toggleSelect(this)">
+    <h3>singing bowl</h3>
+    <p>A low, warm hum with a slow shimmer that lingers for about 6 seconds. The calmest of the three, and the easiest to miss in a noisy room.</p>
+    <div class="btns">
+      <button onclick="event.stopPropagation(); play('bowl','focus')">focus ends</button>
+      <button class="break" onclick="event.stopPropagation(); play('bowl','break')">break ends</button>
+    </div>
+  </div>
+
+  <div class="chime" data-choice="two-note" onclick="toggleSelect(this)">
+    <h3>two-note chime</h3>
+    <p>Two soft notes. They step down when focus ends (time to rest) and up when a break ends (back to work). The most informative.</p>
+    <div class="btns">
+      <button onclick="event.stopPropagation(); play('twoNote','focus')">focus ends</button>
+      <button class="break" onclick="event.stopPropagation(); play('twoNote','break')">break ends</button>
+    </div>
+  </div>
+</div>
+
+<div class="test">
+  <button onclick="scheduleTest()">Play the last chime in 10 seconds</button>
+  <span id="test-status">Start it, then switch to another tab. The chime still plays on time, because it's scheduled on the browser's audio clock instead of a page timer.</span>
+</div>
+
+<script>
+  let audioContext;
+  let lastPlayed = { kind: 'bell', session: 'focus' };
+
+  function getContext() {
+    if (!audioContext) audioContext = new AudioContext();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    return audioContext;
+  }
+
+  // Additive synthesis: each partial is a sine with its own level and fade time.
+  function strike(ctx, when, frequency, partials, decaySeconds, attackSeconds, level) {
+    const master = ctx.createGain();
+    master.gain.value = level;
+    master.connect(ctx.destination);
+    partials.forEach(([ratio, amplitude, decayShare]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const end = when + decaySeconds * decayShare;
+      osc.type = 'sine';
+      osc.frequency.value = frequency * ratio;
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.exponentialRampToValueAtTime(amplitude, when + attackSeconds);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+      osc.connect(gain).connect(master);
+      osc.start(when);
+      osc.stop(end + 0.05);
+    });
+  }
+
+  const BELL_PARTIALS = [[1, 0.6, 1], [2.0, 0.25, 0.6], [2.76, 0.18, 0.45], [5.4, 0.08, 0.25], [8.93, 0.04, 0.15]];
+  const BOWL_PARTIALS = [[1, 0.5, 1], [1.004, 0.4, 1], [2.71, 0.2, 0.7], [2.716, 0.15, 0.7], [5.15, 0.06, 0.4]];
+  const NOTE_PARTIALS = [[1, 0.5, 1], [2, 0.12, 0.5], [3, 0.05, 0.3]];
+
+  const CHIMES = {
+    bell: (ctx, when, session) => strike(ctx, when, session === 'focus' ? 659.25 : 880, BELL_PARTIALS, 2.8, 0.008, 0.45),
+    bowl: (ctx, when, session) => strike(ctx, when, session === 'focus' ? 220 : 293.66, BOWL_PARTIALS, 6, 0.04, 0.6),
+    twoNote: (ctx, when, session) => {
+      const [first, second] = session === 'focus' ? [783.99, 523.25] : [523.25, 783.99];
+      strike(ctx, when, first, NOTE_PARTIALS, 1.6, 0.005, 0.45);
+      strike(ctx, when + 0.35, second, NOTE_PARTIALS, 1.8, 0.005, 0.45);
+    },
+  };
+
+  function play(kind, session) {
+    const ctx = getContext();
+    lastPlayed = { kind, session };
+    CHIMES[kind](ctx, ctx.currentTime + 0.02, session);
+  }
+
+  function scheduleTest() {
+    const ctx = getContext();
+    const status = document.getElementById('test-status');
+    CHIMES[lastPlayed.kind](ctx, ctx.currentTime + 10, lastPlayed.session);
+    status.textContent = 'Scheduled. Switch tabs now; it plays in 10 seconds.';
+  }
+</script>
