@@ -1,0 +1,20 @@
+# Weekly update PRs, from the shared setup in jeremiahcanlas/dependency-watch.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/New_York"
+    groups:
+      # Minor and patch updates arrive together in one PR. Majors aren't grouped,
+      # so each one gets its own PR to test and merge (or skip) on its own.
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # @types/node should match the Node version in .nvmrc, not the newest Node,
+      # so its majors are bumped by hand when the repo moves to a new Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
