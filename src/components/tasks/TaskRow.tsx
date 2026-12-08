@@ -12,7 +12,7 @@ interface TaskRowProps {
   isCurrent: boolean
 }
 
-const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 // With a mouse, edit and delete appear on hover or keyboard focus to keep the list calm.
 // Touch screens have no hover, so there they always show.
 const ROW_ACTIONS =

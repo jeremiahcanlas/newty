@@ -22,7 +22,7 @@ export function Nav({ openPanel, onToggle }: NavProps) {
             onClick={() => onToggle(id)}
             className={[
               'rounded px-1 py-2 text-sm font-light transition-colors',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               isOpen ? 'text-emphasis' : 'text-muted hover:text-text',
             ].join(' ')}
           >

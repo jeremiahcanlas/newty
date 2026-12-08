@@ -21,7 +21,7 @@ export function ThemeSwitch({ value, onChange }: ThemeSwitchProps) {
           // The outline sits inside the label because the group clips anything outside it.
           <label
             key={theme}
-            className="cursor-pointer px-2.5 py-1 text-muted transition-colors hover:text-text has-checked:bg-track has-checked:text-emphasis has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus"
+            className="cursor-pointer px-2.5 py-1 text-muted transition-colors hover:text-text has-checked:bg-track has-checked:text-emphasis has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring"
           >
             <input type="radio" name={groupName} value={theme} checked={value === theme} onChange={() => onChange(theme)} className="sr-only" />
             {copy.settings.themes[theme]}

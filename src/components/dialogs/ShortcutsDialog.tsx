@@ -25,7 +25,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
         <button
           type="button"
           onClick={onClose}
-          className="rounded px-1 py-1 text-xs text-muted transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded px-1 py-1 text-xs text-muted transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {copy.dialog.close}
         </button>

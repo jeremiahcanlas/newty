@@ -11,7 +11,7 @@ interface ConfirmDialogProps {
 }
 
 const BUTTON_CLASSES =
-  'rounded border px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+  'rounded border px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 /** Asks before something that can't be undone. Cancel comes first, so it's the button that gets focus. */
 export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) {

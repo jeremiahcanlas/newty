@@ -1,6 +1,6 @@
 // Recipe for the app icons in public/, made from public/favicon.svg.
 // Regenerate them after changing the SVG with:
-//   npx @vite-pwa/assets-generator@latest
+//   npx @vite-pwa/assets-generator@2
 // The generator is run on demand with npx; it isn't a project dependency.
 // This is the minimal-2023 preset, except that the maskable and Apple icons get
 // a full indigo square instead of the default white frame: Android and iOS crop

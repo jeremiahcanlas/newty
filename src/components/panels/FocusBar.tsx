@@ -37,7 +37,7 @@ export function FocusBar({ day, heightPercent, showValue, isActive, tooltipAlign
           onFocus={onShowDetails}
           onBlur={onHideDetails}
           onClick={onShowDetails}
-          className="flex h-full w-full cursor-default flex-col items-center justify-end rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="flex h-full w-full cursor-default flex-col items-center justify-end rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {showValue && (
             <span data-testid="bar-value" className="mb-1 text-2xs text-text tabular-nums">

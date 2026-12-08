@@ -144,4 +144,20 @@ describe('audio unlocking', () => {
     expect(created[0]?.resume).toHaveBeenCalledTimes(1)
     stopListening()
   })
+
+  it('tells listeners once, when audio first becomes available', async () => {
+    vi.stubGlobal(
+      'AudioContext',
+      class FakeAudioContext {
+        state: AudioContextState = 'running'
+      },
+    )
+    const { audioChimeScheduler, unlockAudio } = await import('./chime')
+    const onReady = vi.fn()
+    const stopListening = audioChimeScheduler.onReady(onReady)
+    unlockAudio()
+    unlockAudio()
+    expect(onReady).toHaveBeenCalledOnce()
+    stopListening()
+  })
 })

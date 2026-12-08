@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetStores } from '../test/resetStores'
 import { useSampleStore } from './sampleStore'
 import { useStatsStore } from './statsStore'
@@ -7,6 +7,10 @@ import { useTasksStore } from './tasksStore'
 const TODAY = new Date(2026, 11, 8, 9)
 
 beforeEach(resetStores)
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 function currentTask() {
   const { tasks, currentTaskId } = useTasksStore.getState()
@@ -62,5 +66,13 @@ describe('sample week', () => {
 
     expect(useSampleStore.getState().status).toBe('none')
     expect(useTasksStore.getState().tasks).toEqual([])
+  })
+
+  it('stays out of the way when the browser blocks site data', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError')
+    })
+    expect(() => useSampleStore.getState().seedIfFirstVisit(TODAY)).not.toThrow()
+    expect(useSampleStore.getState().status).toBe('none')
   })
 })

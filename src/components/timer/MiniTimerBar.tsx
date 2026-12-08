@@ -25,7 +25,7 @@ export function MiniTimerBar() {
       <button
         type="button"
         onClick={runPrimaryAction}
-        className="ml-auto rounded border border-line px-4 py-1.5 text-xs font-light tracking-wider text-text transition-colors hover:border-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="ml-auto rounded border border-line px-4 py-1.5 text-xs font-light tracking-wider text-text transition-colors hover:border-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         {primaryLabel}
       </button>

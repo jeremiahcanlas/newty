@@ -28,14 +28,14 @@ export function Panel({ id, title, onClose, children }: PanelProps) {
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
-          className="rounded text-lg font-extralight tracking-wide text-wordmark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+          className="rounded text-lg font-extralight tracking-wide text-wordmark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           {title}
         </h2>
         <button
           type="button"
           onClick={onClose}
-          className="rounded px-1 py-1 text-xs font-light text-muted transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded px-1 py-1 text-xs font-light text-muted transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {copy.panel.close}
         </button>

@@ -20,7 +20,13 @@ interface SampleStore {
 }
 
 function isFirstVisit(): boolean {
-  return Object.values(STORAGE_KEYS).every((key) => localStorage.getItem(key) === null)
+  try {
+    return Object.values(STORAGE_KEYS).every((key) => localStorage.getItem(key) === null)
+  } catch {
+    // Site data is blocked, so Chrome throws on any storage access. Nothing can
+    // be saved either, so a sample would come back on every visit: leave it out.
+    return false
+  }
 }
 
 function createSampleTasks(now: number): { tasks: Task[]; currentId: string } {

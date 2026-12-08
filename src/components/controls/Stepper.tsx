@@ -11,7 +11,7 @@ interface StepperProps {
 }
 
 const STEP_BUTTON_CLASSES =
-  'inline-flex size-7 items-center justify-center rounded border border-tick text-muted transition-colors hover:text-text aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+  'inline-flex size-7 items-center justify-center rounded border border-tick text-muted transition-colors hover:text-text aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 /** A number with − and + buttons, one step at a time, held between min and max. */
 export function Stepper({ label, value, min, max, unit, onChange }: StepperProps) {

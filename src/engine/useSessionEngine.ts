@@ -3,16 +3,27 @@ import { audioChimeScheduler } from '../audio/chime'
 import type { ChimeScheduler } from '../audio/chime'
 import { useSettingsStore } from '../store/settingsStore'
 import { useTimerStore } from '../store/timerStore'
+import { isDue } from '../timer/timerRules'
 import { completeSessionIfDue } from './completeSession'
 
 // Covers the cases where the audio clock can't end the session: audio never unlocked,
 // or suspended by the OS. A little after the end time, so the chime normally wins.
 const FALLBACK_GRACE_MS = 250
+// The safety net for signals that arrive early, while Date.now() is still short of
+// endsAt (a wall clock that stepped back after waking, a timer that slept): each
+// of them fires once, so without this the timer could sit at 0:00 for good.
+const RECHECK_INTERVAL_MS = 1000
 
 const NOTHING_TO_STOP = () => {}
 
 function completeIfDueNow() {
   completeSessionIfDue(Date.now(), { stale: false })
+}
+
+// Checks the in-memory timer first: completeSessionIfDue reloads every store from
+// storage, which is too much work to do every second.
+function completeIfClockSaysDue() {
+  if (isDue(useTimerStore.getState().timer, Date.now())) completeIfDueNow()
 }
 
 /** Arms every end-of-session signal for the running session; returns a function that disarms them. */
@@ -24,12 +35,14 @@ function watchRunningSession(scheduler: ChimeScheduler): () => void {
   const volume = useSettingsStore.getState().settings.chimeVolume
   const chime = scheduler.schedule(kind, timer.endsAt, volume, completeIfDueNow)
   const fallback = window.setTimeout(completeIfDueNow, timer.endsAt - Date.now() + FALLBACK_GRACE_MS)
+  const recheck = window.setInterval(completeIfClockSaysDue, RECHECK_INTERVAL_MS)
   // A laptop waking from sleep may run nothing until the tab is looked at again.
   document.addEventListener('visibilitychange', completeIfDueNow)
 
   return () => {
     chime.cancel()
     window.clearTimeout(fallback)
+    window.clearInterval(recheck)
     document.removeEventListener('visibilitychange', completeIfDueNow)
   }
 }
@@ -50,6 +63,8 @@ export function useSessionEngine(scheduler: ChimeScheduler = audioChimeScheduler
     const unsubscribeTimer = useTimerStore.subscribe((state, previous) => {
       if (state.timer.endsAt !== previous.timer.endsAt) rewatch()
     })
+    // Without audio the chime can't be scheduled; once a click or key press unlocks it, try again.
+    const unsubscribeAudio = scheduler.onReady(rewatch)
     // The chime is built with its volume baked in, so a new volume needs a new chime.
     const unsubscribeSettings = useSettingsStore.subscribe((state, previous) => {
       if (state.settings.chimeVolume !== previous.settings.chimeVolume) rewatch()
@@ -57,6 +72,7 @@ export function useSessionEngine(scheduler: ChimeScheduler = audioChimeScheduler
 
     return () => {
       unsubscribeTimer()
+      unsubscribeAudio()
       unsubscribeSettings()
       stopWatching()
     }

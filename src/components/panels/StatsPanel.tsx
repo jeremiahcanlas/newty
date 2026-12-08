@@ -13,7 +13,7 @@ import { FocusTable } from './FocusTable'
 const MIN_STREAK_SHOWN = 2
 
 const TEXT_BUTTON_CLASSES =
-  'self-start rounded text-xs font-light text-muted underline underline-offset-2 transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+  'self-start rounded text-xs font-light text-muted underline underline-offset-2 transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 function summaryLine(streak: number, bestDay: ChartDay | undefined): string {
   const sentences: string[] = []

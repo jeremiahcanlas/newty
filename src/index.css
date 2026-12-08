@@ -22,6 +22,8 @@
   --color-chart: var(--nt-chart);
   /* Pink text: focus is too light for small text on the light background. */
   --color-emphasis: var(--nt-emphasis);
+  /* Focus outlines need 3:1 against the page in both themes; the light focus pink is 2.98:1. */
+  --color-ring: var(--nt-emphasis);
   --color-danger: var(--nt-danger);
 
   --font-sans: "Lexend Variable", system-ui, sans-serif;

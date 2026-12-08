@@ -20,7 +20,7 @@ interface SettingsPanelProps {
   onShowShortcuts(): void
 }
 
-const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 function timerPatch(key: keyof TimerSettings, value: number): Partial<TimerSettings> {
   const patch: Partial<TimerSettings> = {}

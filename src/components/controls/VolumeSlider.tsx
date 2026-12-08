@@ -39,7 +39,7 @@ export function VolumeSlider({ label, value, onChange, onRelease }: VolumeSlider
         onChange={(event) => onChange(Number(event.target.value))}
         onPointerUp={release}
         onKeyUp={handleKeyUp}
-        className="w-28 cursor-pointer accent-chart focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+        className="w-28 cursor-pointer accent-chart focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       />
     </div>
   )

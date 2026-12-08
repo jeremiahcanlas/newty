@@ -18,11 +18,16 @@ interface ScheduleCall {
 
 function createFakeScheduler() {
   const calls: ScheduleCall[] = []
+  const readyListeners = new Set<() => void>()
   const scheduler: ChimeScheduler = {
     schedule(kind, endsAt, volume, onDue) {
       const cancel = vi.fn()
       calls.push({ kind, endsAt, volume, onDue, cancel })
       return { cancel }
+    },
+    onReady(listener) {
+      readyListeners.add(listener)
+      return () => readyListeners.delete(listener)
     },
   }
   const latest = () => {
@@ -30,7 +35,11 @@ function createFakeScheduler() {
     if (!call) throw new Error('expected a scheduled chime')
     return call
   }
-  return { scheduler, calls, latest }
+  /** Stands in for the first click or key press creating the audio context. */
+  const announceReady = () => {
+    for (const listener of readyListeners) listener()
+  }
+  return { scheduler, calls, latest, announceReady }
 }
 
 function EngineHost({ scheduler }: { scheduler: ChimeScheduler }) {
@@ -106,5 +115,33 @@ describe('useSessionEngine', () => {
     expect(timer().timer).toMatchObject({ phase: 'shortBreak', status: 'ready' })
     expect(sessionsOn(endedAt)).toBe(1)
     expect(fake.calls).toHaveLength(0)
+  })
+
+  it('schedules the chime again once audio is unlocked, for a session already running at load', () => {
+    act(() => timer().start(Date.now()))
+    const fake = createFakeScheduler()
+    render(<EngineHost scheduler={fake.scheduler} />)
+    const beforeAudio = fake.latest()
+    act(() => fake.announceReady())
+    expect(fake.calls).toHaveLength(2)
+    expect(beforeAudio.cancel).toHaveBeenCalled()
+    expect(fake.latest()).toMatchObject({ kind: 'focusEnd', endsAt: timer().timer.endsAt })
+  })
+
+  it('still ends the session when a signal arrives before the clock says it is due', () => {
+    vi.useFakeTimers()
+    const startedAt = Date.now()
+    const fake = createFakeScheduler()
+    render(<EngineHost scheduler={fake.scheduler} />)
+    act(() => timer().start(startedAt))
+    const { endsAt, durationMs } = timer().timer
+    // The wall clock steps back 5 s (a time sync after waking), so the fallback
+    // timeout fires while Date.now() is still short of endsAt.
+    act(() => vi.setSystemTime(startedAt - 5_000))
+    act(() => vi.advanceTimersByTime(durationMs + 250))
+    expect(timer().timer.phase).toBe('focus')
+    act(() => vi.advanceTimersByTime(6_000))
+    expect(timer().timer.phase).toBe('shortBreak')
+    expect(sessionsOn(endsAt ?? 0)).toBe(1)
   })
 })

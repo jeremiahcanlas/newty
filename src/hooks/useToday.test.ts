@@ -30,4 +30,14 @@ describe('useToday', () => {
     act(() => vi.advanceTimersByTime(24 * 60 * 60 * 1000))
     expect(toDayKey(result.current)).toBe('2026-12-10')
   })
+
+  it('catches up when the tab comes back after the computer slept through midnight', () => {
+    const { result } = renderHook(() => useToday())
+    // Asleep: the clock moves on but no timer fires.
+    act(() => {
+      vi.setSystemTime(new Date('2026-12-09T08:00:00'))
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(toDayKey(result.current)).toBe('2026-12-09')
+  })
 })

@@ -10,6 +10,8 @@ export interface ScheduledChime {
 
 export interface ChimeScheduler {
   schedule(kind: ChimeKind, endsAt: number, volume: number, onDue: () => void): ScheduledChime
+  /** Calls `listener` when chimes become schedulable (audio was unlocked); returns an unsubscribe. */
+  onReady(listener: () => void): () => void
 }
 
 // The few Web Audio pieces the chime uses, typed narrowly so tests can pass a small
@@ -141,17 +143,26 @@ export function scheduleChimeNodes(
 }
 
 let sharedContext: AudioContext | null = null
+const readyListeners = new Set<() => void>()
+
+function resumeIfSuspended(context: AudioContext): void {
+  if (context.state !== 'suspended') return
+  // Resuming fails only if the browser refuses audio; the fallback timer still ends the session.
+  context.resume().catch(() => undefined)
+}
 
 /** Creates or resumes the one AudioContext. Browsers only allow this during a click or key press. */
 export function unlockAudio(): void {
-  if (!sharedContext) {
-    if (typeof AudioContext !== 'function') return
-    sharedContext = new AudioContext()
+  if (sharedContext) {
+    resumeIfSuspended(sharedContext)
+    return
   }
-  if (sharedContext.state === 'suspended') {
-    // Resuming fails only if the browser refuses audio; the fallback timer still ends the session.
-    sharedContext.resume().catch(() => undefined)
-  }
+  if (typeof AudioContext !== 'function') return
+  sharedContext = new AudioContext()
+  resumeIfSuspended(sharedContext)
+  // A session can already be running when audio arrives (the page was reloaded
+  // mid-session), and its chime couldn't be scheduled until now.
+  for (const listener of readyListeners) listener()
 }
 
 const UNLOCK_EVENTS = ['pointerdown', 'keydown'] as const
@@ -175,6 +186,12 @@ export const audioChimeScheduler: ChimeScheduler = {
     if (!sharedContext || sharedContext.state === 'closed') return NOTHING_SCHEDULED
     const secondsLeft = Math.max(0, endsAt - Date.now()) / MS_PER_SECOND
     return scheduleChimeNodes(sharedContext, kind, sharedContext.currentTime + secondsLeft, volume, onDue)
+  },
+  onReady(listener) {
+    readyListeners.add(listener)
+    return () => {
+      readyListeners.delete(listener)
+    }
   },
 }
 

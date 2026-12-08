@@ -20,23 +20,26 @@ Vite 8, React 19, TypeScript 7 (strict), Tailwind CSS 4, Zustand 5, Vitest 5 wit
 - **Copy** lives in `src/content/copy.ts`, and sample data in `src/content/sample.ts`. Components don't hardcode strings.
 - **Rules** (timer, stats, dates) are plain functions in `src/timer/` and `src/stats/`, tested without React.
 - **State** lives in small Zustand stores in `src/store/`.
+- **Saved data has a version** (`STORAGE_VERSION` in `src/store/persistOptions.ts`). Today `migrate` resets any mismatch to defaults, which is only safe while v1 is the only version. Before the first bump, make sure a tab still running old code can't read newer data as unknown and overwrite it: refuse to migrate or write over a newer version, and reload instead. An open tab keeps running the old build until it reloads.
 - **Tests** import `describe`, `it`, `expect` and `vi` from `vitest` explicitly; globals are off.
 - **Theme** is the `dark` class on `<html>`, set by `src/hooks/useTheme.ts`. An inline script in `index.html` applies the same rule before first paint so dark mode doesn't flash light; change both together.
 - **Custom utilities** in `src/index.css` (`@utility`) need names that don't start with a token's prefix: `text-glow` would also set `color` from the `glow` color token, which is why the digit glow is called `halo`.
 - **Fake timers with Testing Library:** fake only what the code under test uses, e.g. `vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })`. Testing Library waits on a real `setTimeout` after each user-event action and can only advance Jest's fake timers, so faking `setTimeout` makes those tests hang.
 - **Today's date** in components comes from `useToday` (`src/hooks/useToday.ts`), never `new Date()` during render: oxlint's purity rule rejects that, and the hook also rolls over at midnight so a panel left open overnight moves on.
-- **Pink text** uses `text-emphasis`, not `text-focus`. The light theme's `focus` pink is for the ring and is too light for text (under 3:1).
+- **Pink text** uses `text-emphasis`, and **focus outlines** use `outline-ring`; neither uses `focus`. The light theme's `focus` pink is for the timer ring and is too light for text or outlines (2.98:1). `src/test/focusRing.test.ts` checks the outline contrast in both themes and that no component outlines with `focus`.
 - **Dialogs** build on `src/components/dialogs/Dialog.tsx`, a native `<dialog>` opened with `showModal()`: the browser traps focus, makes the page inert and turns Escape into a `cancel` event, which Dialog hands to `onClose`. Keyboard shortcuts pause while any dialog is open. jsdom has no `showModal()`, so `src/test/setup.ts` stubs it, and tests fire `cancel` themselves to stand in for Escape.
 - **Ending a session** goes through `completeSessionIfDue` (`src/engine/completeSession.ts`) only. `useSessionEngine` calls it from three signals, because none is reliable alone:
   1. the chime's silent marker node ending on the Web Audio clock: exact, but only once audio has been unlocked by a click or key press;
   2. a fallback `setTimeout` 250 ms after `endsAt`: works without audio, but browsers throttle timers in background tabs;
   3. `visibilitychange`: catches up when the tab comes back.
+
+  Every signal fires once, so while a session runs the engine also checks the in-memory timer every second, in case a signal arrived before `Date.now()` reached `endsAt` (a wall clock that stepped back after waking). And when a session is already running before audio is unlocked (a reload mid-session), the engine schedules the chime again through `scheduler.onReady` after the first click or key press.
   On load it also runs once with `stale: true`, to close a session that ended while the tab was shut, without auto-starting the next one or notifying. Several signals can fire for one session, and every open tab runs the same engine, so completion must stay idempotent: it first reloads the stores from localStorage, then checks that the session is due and that `lastRecordedSessionId` isn't this session before recording anything.
 
 ## PWA
 
 - `vite-plugin-pwa` (in `vite.config.ts`) builds the web manifest and a Workbox service worker that precaches the app, so newty installs and works offline. `registerType: 'autoUpdate'` means a new deploy takes over on the next load.
 - `workbox.globPatterns` must include `woff2`. Without it the Lexend font isn't precached and the app falls back to system fonts offline.
-- The icons in `public/` are generated from `public/favicon.svg` and committed. After changing the SVG, run `npx @vite-pwa/assets-generator@latest` from the repo root; it reads `pwa-assets.config.js`. The generator is deliberately not a dependency.
+- The icons in `public/` are generated from `public/favicon.svg` and committed. After changing the SVG, run `npx @vite-pwa/assets-generator@2` from the repo root; it reads `pwa-assets.config.js`. The generator is deliberately not a dependency.
 - The service worker only exists in production builds. To try it, run `npm run build && npm run preview`, then use DevTools → Application → Service workers → Offline and reload.
 

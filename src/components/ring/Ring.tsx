@@ -156,7 +156,7 @@ export function Ring({
         shape.sizeClass,
         // Only claim touch gestures while the ring is draggable, so the page still scrolls otherwise.
         isAdjustable ? 'cursor-grab touch-none active:cursor-grabbing' : '',
-        'focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-focus',
+        'focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring',
       ].join(' ')}
     >
       <svg viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`} className="absolute inset-0 overflow-visible" aria-hidden="true">
