@@ -1,0 +1,110 @@
+import { act, render } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ChimeKind, ChimeScheduler } from '../audio/chime'
+import { toDayKey } from '../stats/stats'
+import { useSettingsStore } from '../store/settingsStore'
+import { useStatsStore } from '../store/statsStore'
+import { useTimerStore } from '../store/timerStore'
+import { resetStores } from '../test/resetStores'
+import { useSessionEngine } from './useSessionEngine'
+
+interface ScheduleCall {
+  kind: ChimeKind
+  endsAt: number
+  volume: number
+  onDue: () => void
+  cancel: ReturnType<typeof vi.fn>
+}
+
+function createFakeScheduler() {
+  const calls: ScheduleCall[] = []
+  const scheduler: ChimeScheduler = {
+    schedule(kind, endsAt, volume, onDue) {
+      const cancel = vi.fn()
+      calls.push({ kind, endsAt, volume, onDue, cancel })
+      return { cancel }
+    },
+  }
+  const latest = () => {
+    const call = calls.at(-1)
+    if (!call) throw new Error('expected a scheduled chime')
+    return call
+  }
+  return { scheduler, calls, latest }
+}
+
+function EngineHost({ scheduler }: { scheduler: ChimeScheduler }) {
+  useSessionEngine(scheduler)
+  return null
+}
+
+function sessionsOn(time: number) {
+  return useStatsStore.getState().totals[toDayKey(new Date(time))]?.sessions ?? 0
+}
+
+const timer = () => useTimerStore.getState()
+
+beforeEach(resetStores)
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('useSessionEngine', () => {
+  it('schedules the chime when a session starts', () => {
+    const fake = createFakeScheduler()
+    render(<EngineHost scheduler={fake.scheduler} />)
+    act(() => timer().start(Date.now()))
+    expect(fake.calls).toHaveLength(1)
+    expect(fake.latest()).toMatchObject({ kind: 'focusEnd', endsAt: timer().timer.endsAt, volume: 0.6 })
+  })
+
+  it('cancels the chime on pause and on unmount', () => {
+    const fake = createFakeScheduler()
+    const view = render(<EngineHost scheduler={fake.scheduler} />)
+    act(() => timer().start(Date.now()))
+    act(() => timer().pause(Date.now()))
+    expect(fake.calls[0]?.cancel).toHaveBeenCalled()
+    act(() => timer().resume(Date.now()))
+    view.unmount()
+    expect(fake.latest().cancel).toHaveBeenCalled()
+  })
+
+  it('reschedules with the new volume when it changes mid-session', () => {
+    const fake = createFakeScheduler()
+    render(<EngineHost scheduler={fake.scheduler} />)
+    act(() => timer().start(Date.now()))
+    act(() => useSettingsStore.getState().updateSettings({ chimeVolume: 0.2 }))
+    expect(fake.calls[0]?.cancel).toHaveBeenCalled()
+    expect(fake.latest().volume).toBe(0.2)
+  })
+
+  it('counts a session once when the chime, the fallback and a tab switch all fire', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 8, 10, 0))
+    const fake = createFakeScheduler()
+    render(<EngineHost scheduler={fake.scheduler} />)
+    act(() => timer().start(Date.now()))
+    act(() => timer().pause(Date.now()))
+    act(() => timer().resume(Date.now()))
+    const focusChime = fake.latest()
+
+    act(() => vi.advanceTimersByTime(focusChime.endsAt - Date.now() + 1_000))
+    act(() => focusChime.onDue())
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+
+    expect(sessionsOn(focusChime.endsAt)).toBe(1)
+  })
+
+  it('records a session that ended while the page was closed, and leaves the break ready', () => {
+    const endedAt = Date.now() - 60_000
+    timer().start(endedAt - 25 * 60_000)
+    const fake = createFakeScheduler()
+    render(<EngineHost scheduler={fake.scheduler} />)
+    expect(timer().timer).toMatchObject({ phase: 'shortBreak', status: 'ready' })
+    expect(sessionsOn(endedAt)).toBe(1)
+    expect(fake.calls).toHaveLength(0)
+  })
+})
