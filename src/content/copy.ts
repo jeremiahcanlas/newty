@@ -10,6 +10,10 @@ const PHASE_NAMES: Record<Phase, string> = {
 }
 
 export const copy = {
+  ring: {
+    label: 'focus length',
+    valueText: (minutes: number): string => (minutes === 1 ? '1 minute' : `${minutes} minutes`),
+  },
   notifications: {
     title: 'newty',
     sessionEnded: (finished: Phase, next: Phase): string =>
