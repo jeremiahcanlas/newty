@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* Dark mode follows a `dark` class on <html>, set by useTheme and by the
+   inline script in index.html (so the first paint already has the right theme). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens point at variables so one class (e.g. `text-ink`) works in both themes. */
+@theme inline {
+  --color-bg: var(--nt-bg);
+  --color-glow: var(--nt-glow);
+  --color-panel: var(--nt-panel);
+  --color-ink: var(--nt-ink);
+  --color-wordmark: var(--nt-wordmark);
+  --color-text: var(--nt-text);
+  --color-muted: var(--nt-muted);
+  --color-line: var(--nt-line);
+  --color-track: var(--nt-track);
+  --color-tick: var(--nt-tick);
+  --color-tick-major: var(--nt-tick-major);
+  --color-focus: var(--nt-focus);
+  --color-break: var(--nt-break);
+  --color-chart: var(--nt-chart);
+
+  --font-sans: "Lexend Variable", system-ui, sans-serif;
+}
+
+@theme {
+  /* The ring's calm pulse: one swell every 6 seconds. The glow uses
+     currentColor, so it follows whichever accent (focus or break) the arc has. */
+  --animate-breathe: breathe 6s ease-in-out infinite;
+
+  @keyframes breathe {
+    0%,
+    100% {
+      filter: drop-shadow(0 0 1px color-mix(in srgb, currentColor 70%, transparent));
+      opacity: 0.82;
+    }
+    50% {
+      filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 75%, transparent));
+      opacity: 1;
+    }
+  }
+}
+
+:root {
+  --nt-bg: #f2f1f8;
+  --nt-glow: #ffffff;
+  --nt-panel: #ffffff;
+  --nt-ink: #1e2347;
+  --nt-wordmark: #c2508a;
+  --nt-text: #1e2347;
+  --nt-muted: #5d6288;
+  --nt-line: #b9bbd3;
+  --nt-track: #e4e3ef;
+  --nt-tick: #d3d4e4;
+  --nt-tick-major: #7d84a6;
+  --nt-focus: #d9649f;
+  --nt-break: #2f7fa8;
+  --nt-chart: #cf5895;
+  color-scheme: light;
+}
+
+.dark {
+  --nt-bg: #161b33;
+  --nt-glow: #2b2550;
+  --nt-panel: #1c2140;
+  --nt-ink: #f7c2e6;
+  --nt-wordmark: #f7c2e6;
+  --nt-text: #d9dbef;
+  --nt-muted: #8a8fb5;
+  --nt-line: #4a4f78;
+  --nt-track: #262b4f;
+  --nt-tick: #3a3f68;
+  --nt-tick-major: #8a8fb5;
+  --nt-focus: #f7c2e6;
+  --nt-break: #bfe3f5;
+  --nt-chart: #db74b4;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--color-bg);
+  background-image: radial-gradient(circle at 50% 40%, var(--color-glow) 0%, var(--color-bg) 62%);
+  background-attachment: fixed;
+}
