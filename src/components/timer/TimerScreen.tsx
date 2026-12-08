@@ -61,7 +61,9 @@ export function TimerScreen() {
           </div>
         </Ring>
 
-        <p className="mt-8 min-h-5 text-sm font-light text-muted">{taskLine}</p>
+        <p data-testid="task-line" className="mt-8 min-h-5 max-w-full truncate text-sm font-light text-muted">
+          {taskLine}
+        </p>
 
         <div className="mt-6">
           <Controls

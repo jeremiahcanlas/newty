@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { unlockAudioOnFirstGesture } from './audio/chime'
 import { PanelLayout } from './components/panels/PanelLayout'
+import { TasksPanel } from './components/panels/TasksPanel'
 import { usePanelState } from './components/panels/usePanelState'
 import { useSessionEngine } from './engine/useSessionEngine'
 import { useTheme } from './hooks/useTheme'
@@ -31,7 +32,7 @@ function App() {
         openPanel={openPanel}
         onTogglePanel={togglePanel}
         onClose={closePanel}
-        panels={{ tasks: null, stats: null, settings: null }}
+        panels={{ tasks: <TasksPanel />, stats: null, settings: null }}
       />
     </main>
   )

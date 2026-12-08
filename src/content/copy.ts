@@ -48,6 +48,16 @@ export const copy = {
     dragHint: 'drag the ring to change',
   },
   sessionDots: (done: number, total: number): string => `${done} of ${total} focus sessions done`,
+  tasks: {
+    addLabel: 'add a task',
+    empty: "No tasks yet. Add what you're working on.",
+    clearDone: 'clear done',
+    markDone: (title: string): string => `Mark "${title}" done`,
+    edit: (title: string): string => `Edit "${title}"`,
+    rename: (title: string): string => `Rename "${title}"`,
+    delete: (title: string): string => `Delete "${title}"`,
+    sessions: (count: number): string => (count === 1 ? '1 focus session' : `${count} focus sessions`),
+  },
   upNext: (taskTitle: string): string => `up next: ${taskTitle}`,
   /** Read out by screen readers when the phase changes, not every second. */
   announcements: {
