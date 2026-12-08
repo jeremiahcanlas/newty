@@ -28,3 +28,11 @@ Vite 8, React 19, TypeScript 7 (strict), Tailwind CSS 4, Zustand 5, Vitest 5 wit
 - **Pink text** uses `text-emphasis`, not `text-focus`. The light theme's `focus` pink is for the ring and is too light for text (under 3:1).
 - **Dialogs** build on `src/components/dialogs/Dialog.tsx`, a native `<dialog>` opened with `showModal()`: the browser traps focus, makes the page inert and turns Escape into a `cancel` event, which Dialog hands to `onClose`. Keyboard shortcuts pause while any dialog is open. jsdom has no `showModal()`, so `src/test/setup.ts` stubs it, and tests fire `cancel` themselves to stand in for Escape.
 - **Ending a session** goes through `completeSessionIfDue` (`src/engine/completeSession.ts`) only. It is safe to call from any signal, any number of times, from any tab; it records each session once.
+
+## PWA
+
+- `vite-plugin-pwa` (in `vite.config.ts`) builds the web manifest and a Workbox service worker that precaches the app, so newty installs and works offline. `registerType: 'autoUpdate'` means a new deploy takes over on the next load.
+- `workbox.globPatterns` must include `woff2`. Without it the Lexend font isn't precached and the app falls back to system fonts offline.
+- The icons in `public/` are generated from `public/favicon.svg` and committed. After changing the SVG, run `npx @vite-pwa/assets-generator@latest` from the repo root; it reads `pwa-assets.config.js`. The generator is deliberately not a dependency.
+- The service worker only exists in production builds. To try it, run `npm run build && npm run preview`, then use DevTools → Application → Service workers → Offline and reload.
+
