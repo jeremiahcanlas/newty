@@ -15,6 +15,19 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 })
 
+// jsdom has <dialog> and its `open` attribute, but not showModal() or close().
+// These stand-ins only toggle `open`. Focus trapping and turning Escape into a
+// `cancel` event are the browser's job, so tests fire `cancel` themselves.
+if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    this.open = false
+    this.dispatchEvent(new Event('close'))
+  }
+}
+
 afterEach(() => {
   cleanup()
   localStorage.clear()

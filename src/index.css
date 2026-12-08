@@ -20,6 +20,9 @@
   --color-focus: var(--nt-focus);
   --color-break: var(--nt-break);
   --color-chart: var(--nt-chart);
+  /* Pink text: focus is too light for small text on the light background. */
+  --color-emphasis: var(--nt-emphasis);
+  --color-danger: var(--nt-danger);
 
   --font-sans: "Lexend Variable", system-ui, sans-serif;
 }
@@ -70,6 +73,8 @@
   --nt-focus: #d9649f;
   --nt-break: #2f7fa8;
   --nt-chart: #cf5895;
+  --nt-emphasis: #a8325c;
+  --nt-danger: #b42d45;
   color-scheme: light;
 }
 
@@ -88,6 +93,8 @@
   --nt-focus: #f7c2e6;
   --nt-break: #bfe3f5;
   --nt-chart: #db74b4;
+  --nt-emphasis: #f7c2e6;
+  --nt-danger: #e9a3b8;
   color-scheme: dark;
 }
 

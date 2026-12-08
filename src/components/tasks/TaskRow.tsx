@@ -66,7 +66,7 @@ export function TaskRow({ task, isCurrent }: TaskRowProps) {
           type="button"
           aria-current={isCurrent ? 'true' : undefined}
           onClick={() => setCurrentTask(task.id)}
-          className={`min-w-0 flex-1 truncate rounded text-left text-sm font-light transition-colors ${isCurrent ? 'text-focus' : 'text-text hover:text-focus'} ${FOCUS_RING}`}
+          className={`min-w-0 flex-1 truncate rounded text-left text-sm font-light transition-colors ${isCurrent ? 'text-emphasis' : 'text-text hover:text-emphasis'} ${FOCUS_RING}`}
         >
           {task.title}
         </button>

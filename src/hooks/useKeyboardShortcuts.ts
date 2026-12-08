@@ -21,6 +21,8 @@ function normalizeKey(key: string): string {
 
 function shouldIgnore(event: KeyboardEvent, key: ShortcutKey): boolean {
   if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return true
+  // A modal dialog makes the page behind it inert, so its shortcuts wait until the dialog closes.
+  if (document.querySelector('dialog[open]')) return true
   if (!(event.target instanceof Element)) return false
   if (event.target.closest(TYPING_SELECTOR)) return true
   return key === ' ' && event.target.closest(OWNS_SPACE_SELECTOR) !== null

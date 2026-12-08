@@ -53,7 +53,7 @@ export function StatsPanel() {
         <p data-testid="stats-lead" className="text-sm font-light leading-relaxed text-text">
           {todayTotal && todayTotal.sessions > 0 ? (
             <>
-              {copy.stats.todayLead.before} <em className="text-focus not-italic">{formatDuration(todayTotal.minutes)}</em>{' '}
+              {copy.stats.todayLead.before} <em className="text-emphasis not-italic">{formatDuration(todayTotal.minutes)}</em>{' '}
               {copy.stats.todayLead.after(todayTotal.sessions)}
             </>
           ) : (

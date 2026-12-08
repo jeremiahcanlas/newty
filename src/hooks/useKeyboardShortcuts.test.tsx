@@ -70,4 +70,14 @@ describe('useKeyboardShortcuts', () => {
     await user.keyboard(' ')
     expect(onShortcut).not.toHaveBeenCalled()
   })
+
+  it('steps aside while a dialog is open, since the page behind it is inert', async () => {
+    const { onShortcut, user } = renderHost(
+      <dialog open>
+        <p>shortcuts</p>
+      </dialog>,
+    )
+    await user.keyboard('r?')
+    expect(onShortcut).not.toHaveBeenCalled()
+  })
 })

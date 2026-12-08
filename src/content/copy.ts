@@ -1,5 +1,6 @@
 import type { PanelId } from '../components/panelIds'
-import type { Phase } from '../timer/types'
+import type { ThemePreference } from '../store/settingsDefaults'
+import type { Phase, TimerSettings } from '../timer/types'
 
 // Every string a person reads in newty lives here, so the voice stays consistent
 // and components never hardcode copy.
@@ -86,6 +87,48 @@ export const copy = {
     sampleNote: 'This is sample data, so you can see how stats look.',
     clearSample: 'clear sample',
     empty: 'No focus sessions yet. Finish one and it shows up here.',
+  },
+  settings: {
+    groups: { timer: 'Timer', flow: 'Flow', alerts: 'Alerts' },
+    timer: {
+      focusMinutes: { label: 'Focus', unit: 'min' },
+      shortBreakMinutes: { label: 'Short break', unit: 'min' },
+      longBreakMinutes: { label: 'Long break', unit: 'min' },
+      longBreakEvery: { label: 'Long break after', unit: 'sessions' },
+    } satisfies Record<keyof TimerSettings, { label: string; unit: string }>,
+    increase: (label: string): string => `Increase ${label}`,
+    decrease: (label: string): string => `Decrease ${label}`,
+    autoStartBreaks: 'Start breaks on their own',
+    autoStartFocus: 'Start focus on its own',
+    chimeVolume: 'Chime volume',
+    notifications: 'Desktop notifications',
+    notificationsUnsupported: "This browser can't show notifications.",
+    notificationsBlocked: 'Notifications are blocked in your browser settings.',
+    theme: 'Theme',
+    themes: { system: 'system', light: 'light', dark: 'dark' } satisfies Record<ThemePreference, string>,
+    clearAll: 'Clear all tasks and stats',
+    shortcuts: 'Shortcuts',
+    shortcutsKey: '?',
+    credit: { label: 'newty by jeremiah', href: 'https://jeremiahcanlas.com' },
+  },
+  confirmClear: {
+    title: 'Clear all tasks and stats?',
+    message: "Every task and all focus history in this browser will be deleted. This can't be undone.",
+    confirm: 'Clear everything',
+  },
+  dialog: {
+    cancel: 'Cancel',
+    close: 'close',
+  },
+  shortcuts: {
+    title: 'Keyboard shortcuts',
+    list: [
+      { key: 'space', action: 'start or pause' },
+      { key: 'r', action: 'reset' },
+      { key: 's', action: 'skip' },
+      { key: 'esc', action: 'close a panel' },
+      { key: '?', action: 'show these shortcuts' },
+    ],
   },
   upNext: (taskTitle: string): string => `up next: ${taskTitle}`,
   /** Read out by screen readers when the phase changes, not every second. */
