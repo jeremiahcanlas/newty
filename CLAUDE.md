@@ -27,7 +27,11 @@ Vite 8, React 19, TypeScript 7 (strict), Tailwind CSS 4, Zustand 5, Vitest 5 wit
 - **Today's date** in components comes from `useToday` (`src/hooks/useToday.ts`), never `new Date()` during render: oxlint's purity rule rejects that, and the hook also rolls over at midnight so a panel left open overnight moves on.
 - **Pink text** uses `text-emphasis`, not `text-focus`. The light theme's `focus` pink is for the ring and is too light for text (under 3:1).
 - **Dialogs** build on `src/components/dialogs/Dialog.tsx`, a native `<dialog>` opened with `showModal()`: the browser traps focus, makes the page inert and turns Escape into a `cancel` event, which Dialog hands to `onClose`. Keyboard shortcuts pause while any dialog is open. jsdom has no `showModal()`, so `src/test/setup.ts` stubs it, and tests fire `cancel` themselves to stand in for Escape.
-- **Ending a session** goes through `completeSessionIfDue` (`src/engine/completeSession.ts`) only. It is safe to call from any signal, any number of times, from any tab; it records each session once.
+- **Ending a session** goes through `completeSessionIfDue` (`src/engine/completeSession.ts`) only. `useSessionEngine` calls it from three signals, because none is reliable alone:
+  1. the chime's silent marker node ending on the Web Audio clock: exact, but only once audio has been unlocked by a click or key press;
+  2. a fallback `setTimeout` 250 ms after `endsAt`: works without audio, but browsers throttle timers in background tabs;
+  3. `visibilitychange`: catches up when the tab comes back.
+  On load it also runs once with `stale: true`, to close a session that ended while the tab was shut, without auto-starting the next one or notifying. Several signals can fire for one session, and every open tab runs the same engine, so completion must stay idempotent: it first reloads the stores from localStorage, then checks that the session is due and that `lastRecordedSessionId` isn't this session before recording anything.
 
 ## PWA
 
