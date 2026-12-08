@@ -46,6 +46,12 @@ describe('timer rules', () => {
     expect(getRemainingMs(state, 9_999_999)).toBe(0)
   })
 
+  it('never shows more time than the session had when it started', () => {
+    // A display clock that hasn't ticked since before the start (or a clock set back)
+    // would otherwise read a few seconds over the full length.
+    expect(getRemainingMs(runningFocus(), 0)).toBe(1_500_000)
+  })
+
   it('pause and resume keep the remaining time', () => {
     const paused = pauseTimer(runningFocus(), 601_000)
     expect(paused).toMatchObject({ status: 'paused', remainingMs: 900_000, endsAt: null, sessionId: 's1' })

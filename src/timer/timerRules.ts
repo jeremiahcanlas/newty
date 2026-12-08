@@ -30,9 +30,10 @@ export function createTimerState(settings: TimerSettings): TimerState {
   return enterPhase('focus', settings, 0)
 }
 
+/** While running, remainingMs holds the time left at the last start or resume, so it caps the result. */
 export function getRemainingMs(state: TimerState, now: number): number {
   if (state.status !== 'running' || state.endsAt === null) return state.remainingMs
-  return Math.max(0, state.endsAt - now)
+  return Math.min(state.remainingMs, Math.max(0, state.endsAt - now))
 }
 
 export function isDue(state: TimerState, now: number): boolean {

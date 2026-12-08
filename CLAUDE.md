@@ -21,3 +21,7 @@ Vite 8, React 19, TypeScript 7 (strict), Tailwind CSS 4, Zustand 5, Vitest 5 wit
 - **Rules** (timer, stats, dates) are plain functions in `src/timer/` and `src/stats/`, tested without React.
 - **State** lives in small Zustand stores in `src/store/`.
 - **Tests** import `describe`, `it`, `expect` and `vi` from `vitest` explicitly; globals are off.
+- **Theme** is the `dark` class on `<html>`, set by `src/hooks/useTheme.ts`. An inline script in `index.html` applies the same rule before first paint so dark mode doesn't flash light; change both together.
+- **Custom utilities** in `src/index.css` (`@utility`) need names that don't start with a token's prefix: `text-glow` would also set `color` from the `glow` color token, which is why the digit glow is called `halo`.
+- **Fake timers with Testing Library:** fake only what the code under test uses, e.g. `vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })`. Testing Library waits on a real `setTimeout` after each user-event action and can only advance Jest's fake timers, so faking `setTimeout` makes those tests hang.
+- **Ending a session** goes through `completeSessionIfDue` (`src/engine/completeSession.ts`) only. It is safe to call from any signal, any number of times, from any tab; it records each session once.

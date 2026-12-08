@@ -42,6 +42,12 @@
   }
 }
 
+/* The soft glow behind the big digits in dark mode, in the digits' own color.
+   Not named text-glow: that would collide with the `glow` color token. */
+@utility halo {
+  text-shadow: 0 0 36px color-mix(in srgb, currentColor 75%, transparent);
+}
+
 :root {
   --nt-bg: #f2f1f8;
   --nt-glow: #ffffff;
