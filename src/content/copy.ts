@@ -32,6 +32,9 @@ export const copy = {
     reset: 'reset',
     skip: 'skip',
   },
+  panel: {
+    close: 'close',
+  },
   nav: {
     label: 'panels',
     tasks: 'tasks',

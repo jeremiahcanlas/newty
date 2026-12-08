@@ -1,5 +1,5 @@
 import { copy } from '../content/copy'
-import { PANEL_IDS } from './panelIds'
+import { PANEL_IDS, navButtonId, panelElementId } from './panelIds'
 import type { PanelId } from './panelIds'
 
 interface NavProps {
@@ -15,8 +15,10 @@ export function Nav({ openPanel, onToggle }: NavProps) {
         return (
           <button
             key={id}
+            id={navButtonId(id)}
             type="button"
             aria-expanded={isOpen}
+            aria-controls={isOpen ? panelElementId(id) : undefined}
             onClick={() => onToggle(id)}
             className={[
               'rounded px-1 py-2 text-sm font-light transition-colors',

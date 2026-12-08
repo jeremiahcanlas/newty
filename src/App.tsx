@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { unlockAudioOnFirstGesture } from './audio/chime'
-import type { PanelId } from './components/panelIds'
-import { TimerScreen } from './components/timer/TimerScreen'
+import { PanelLayout } from './components/panels/PanelLayout'
+import { usePanelState } from './components/panels/usePanelState'
 import { useSessionEngine } from './engine/useSessionEngine'
 import { useTheme } from './hooks/useTheme'
 import { useSampleStore } from './store/sampleStore'
@@ -9,7 +9,7 @@ import { useSettingsStore } from './store/settingsStore'
 import { startTabSync } from './store/syncAcrossTabs'
 
 function App() {
-  const [openPanel, setOpenPanel] = useState<PanelId | null>(null)
+  const { openPanel, togglePanel, closePanel } = usePanelState()
   const theme = useSettingsStore((state) => state.settings.theme)
 
   useTheme(theme)
@@ -25,13 +25,14 @@ function App() {
     }
   }, [])
 
-  function togglePanel(id: PanelId) {
-    setOpenPanel((open) => (open === id ? null : id))
-  }
-
   return (
     <main className="min-h-dvh font-sans text-text">
-      <TimerScreen openPanel={openPanel} onTogglePanel={togglePanel} />
+      <PanelLayout
+        openPanel={openPanel}
+        onTogglePanel={togglePanel}
+        onClose={closePanel}
+        panels={{ tasks: null, stats: null, settings: null }}
+      />
     </main>
   )
 }

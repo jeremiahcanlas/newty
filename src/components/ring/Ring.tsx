@@ -13,7 +13,8 @@ export interface RingProps {
   remainingMs: number
   durationMs: number
   focusMinutes: number
-  onFocusMinutesChange(minutes: number): void
+  /** Leave out for a display-only ring, such as the one in the mini bar. */
+  onFocusMinutesChange?(minutes: number): void
   size: RingSize
   /** Shown in the middle of the ring. Keep it non-interactive: the ring itself can be a slider. */
   children?: ReactNode
@@ -95,13 +96,13 @@ export function Ring({
 
   const shape = SHAPES[size]
   const isBreak = phase !== 'focus'
-  const isAdjustable = size === 'large' && phase === 'focus' && status === 'ready'
+  const isAdjustable = onFocusMinutesChange !== undefined && size === 'large' && phase === 'focus' && status === 'ready'
   const sweep = arcSweepDegrees({ phase, remainingMs, durationMs })
   const knob = polarToCartesian(CENTER, CENTER, shape.radius, sweep)
 
   function changeTo(minutes: number) {
     draggedMinutes.current = minutes
-    if (minutes !== focusMinutes) onFocusMinutesChange(minutes)
+    if (minutes !== focusMinutes) onFocusMinutesChange?.(minutes)
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -126,7 +127,7 @@ export function Ring({
     const step = KEY_STEPS[event.key]
     if (!isAdjustable || !step) return
     event.preventDefault()
-    onFocusMinutesChange(clampFocusMinutes(step(focusMinutes)))
+    onFocusMinutesChange?.(clampFocusMinutes(step(focusMinutes)))
   }
 
   const sliderProps = isAdjustable

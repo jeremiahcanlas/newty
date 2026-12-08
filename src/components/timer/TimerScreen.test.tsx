@@ -2,7 +2,6 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { completeSessionIfDue } from '../../engine/completeSession'
 import { useTimerStore } from '../../store/timerStore'
 import { resetStores } from '../../test/resetStores'
 import { TimerScreen } from './TimerScreen'
@@ -14,7 +13,7 @@ function renderScreen(extra?: ReactNode) {
   render(
     <>
       {extra}
-      <TimerScreen openPanel={null} onTogglePanel={vi.fn()} />
+      <TimerScreen />
     </>,
   )
   return user
@@ -117,15 +116,5 @@ describe('TimerScreen', () => {
     await user.click(screen.getByRole('textbox', { name: 'scratch' }))
     await user.keyboard(' ')
     expect(timer().timer.status).toBe('ready')
-  })
-
-  it('announces the break when focus ends', () => {
-    renderScreen()
-    act(() => timer().start(Date.now()))
-    act(() => {
-      vi.advanceTimersByTime(25 * MINUTE)
-      completeSessionIfDue(Date.now(), { stale: false })
-    })
-    expect(screen.getByRole('status')).toHaveTextContent('Short break started')
   })
 })

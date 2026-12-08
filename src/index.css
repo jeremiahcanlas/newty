@@ -25,6 +25,9 @@
 }
 
 @theme {
+  /* Width of the side panel on desktop; the grid column and the panel share it. */
+  --spacing-panel: 22.5rem;
+
   /* The ring's calm pulse: one swell every 6 seconds. The glow uses
      currentColor, so it follows whichever accent (focus or break) the arc has. */
   --animate-breathe: breathe 6s ease-in-out infinite;
