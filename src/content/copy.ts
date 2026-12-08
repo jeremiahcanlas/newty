@@ -18,6 +18,14 @@ const PHASE_SENTENCE_NAMES: Record<Phase, string> = {
   longBreak: 'Long break',
 }
 
+function minuteCount(minutes: number): string {
+  return minutes === 1 ? '1 minute' : `${minutes} minutes`
+}
+
+function sessionCount(sessions: number): string {
+  return sessions === 1 ? '1 session' : `${sessions} sessions`
+}
+
 export const copy = {
   appName: APP_NAME,
   /** The label at the top right: the phase while running, otherwise the status. */
@@ -44,7 +52,7 @@ export const copy = {
   documentTitle: (clock: string, phase: Phase): string => `${clock} ${PHASE_NAMES[phase]} – ${APP_NAME}`,
   ring: {
     label: 'focus length',
-    valueText: (minutes: number): string => (minutes === 1 ? '1 minute' : `${minutes} minutes`),
+    valueText: minuteCount,
     dragHint: 'drag the ring to change',
   },
   sessionDots: (done: number, total: number): string => `${done} of ${total} focus sessions done`,
@@ -57,6 +65,27 @@ export const copy = {
     rename: (title: string): string => `Rename "${title}"`,
     delete: (title: string): string => `Delete "${title}"`,
     sessions: (count: number): string => (count === 1 ? '1 focus session' : `${count} focus sessions`),
+  },
+  stats: {
+    /** The sentence reads "Today you focused for <duration> across <n> sessions."; the duration sits between the parts so it can be highlighted. */
+    todayLead: {
+      before: 'Today you focused for',
+      after: (sessions: number): string => `across ${sessionCount(sessions)}.`,
+    },
+    noneToday: 'No focus sessions yet today.',
+    streak: (days: number): string => `${days} days in a row.`,
+    bestDay: (weekday: string, duration: string): string => `Best day this week: ${weekday}, ${duration}.`,
+    chartTitle: 'Focus minutes, last 7 days',
+    today: 'today',
+    barLabel: (weekday: string, minutes: number, sessions: number): string =>
+      `${weekday}: ${minuteCount(minutes)}, ${sessionCount(sessions)}`,
+    barDetail: (duration: string, sessions: number): string => `${duration}, ${sessionCount(sessions)}`,
+    showTable: 'show as a table',
+    showChart: 'show as a chart',
+    tableHeaders: { day: 'Day', minutes: 'Minutes', sessions: 'Sessions' },
+    sampleNote: 'This is sample data, so you can see how stats look.',
+    clearSample: 'clear sample',
+    empty: 'No focus sessions yet. Finish one and it shows up here.',
   },
   upNext: (taskTitle: string): string => `up next: ${taskTitle}`,
   /** Read out by screen readers when the phase changes, not every second. */
