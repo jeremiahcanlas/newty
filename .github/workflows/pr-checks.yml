@@ -1,0 +1,15 @@
+# Lint, type check, test, build and dependency review on every PR,
+# from the shared workflow in jeremiahcanlas/dependency-watch.
+name: PR checks
+
+on:
+  pull_request:
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+jobs:
+  pr-checks:
+    permissions:
+      contents: read
+    uses: jeremiahcanlas/dependency-watch/.github/workflows/pr-checks.yml@main
+    with:
+      scripts: lint typecheck test build
