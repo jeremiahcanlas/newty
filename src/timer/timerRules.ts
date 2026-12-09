@@ -91,9 +91,6 @@ export function completeTimer(
 
 /** New lengths show at once on a ready timer; a running or paused session keeps its length. */
 export function applySettings(state: TimerState, settings: TimerSettings): TimerState {
-  const completedInCycle = Math.min(state.completedInCycle, settings.longBreakEvery)
-  if (state.status !== 'ready') {
-    return completedInCycle === state.completedInCycle ? state : { ...state, completedInCycle }
-  }
-  return enterPhase(state.phase, settings, completedInCycle)
+  if (state.status !== 'ready') return state
+  return enterPhase(state.phase, settings, state.completedInCycle)
 }

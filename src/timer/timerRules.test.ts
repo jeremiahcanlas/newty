@@ -167,6 +167,7 @@ describe('timer rules', () => {
     expect(applySettings(running, { ...SETTINGS, focusMinutes: 40 })).toEqual(running)
 
     const pastCycle: TimerState = { ...createTimerState(SETTINGS), completedInCycle: 3 }
-    expect(applySettings(pastCycle, { ...SETTINGS, longBreakEvery: 2 }).completedInCycle).toBe(2)
+    // Kept, so raising the setting again brings the progress back; the dots cap what they show.
+    expect(applySettings(pastCycle, { ...SETTINGS, longBreakEvery: 2 }).completedInCycle).toBe(3)
   })
 })

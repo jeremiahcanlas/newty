@@ -132,6 +132,14 @@ describe('TimerScreen', () => {
     expect(dots.querySelectorAll('[data-filled="true"]')).toHaveLength(2)
   })
 
+  it('never shows more sessions done than the cycle holds', () => {
+    act(() => useSettingsStore.getState().updateSettings({ longBreakEvery: 2 }))
+    act(() => useTimerStore.setState({ timer: { ...timer().timer, completedInCycle: 3 } }))
+    renderScreen()
+    const dots = screen.getByRole('img', { name: '2 of 2 focus sessions done' })
+    expect(dots.querySelectorAll('[data-filled="true"]')).toHaveLength(2)
+  })
+
   it('ignores Space while typing in a field', async () => {
     const user = renderScreen(<input aria-label="scratch" />)
     await user.click(screen.getByRole('textbox', { name: 'scratch' }))
