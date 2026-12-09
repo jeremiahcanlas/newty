@@ -24,7 +24,8 @@ export function Panel({ id, title, onClose, children }: PanelProps) {
   }, [])
 
   return (
-    <section id={panelElementId(id)} aria-labelledby={headingId} className="flex flex-col gap-5 px-6 py-6 md:w-panel md:px-7 md:pt-12">
+    <section id={panelElementId(id)} aria-labelledby={headingId} // Keyed per panel, so switching panels replays the phone fade in.
+      className="flex flex-col gap-5 px-6 py-6 max-md:motion-safe:animate-panel-in md:w-panel md:px-7 md:pt-12">
       <div className="flex items-baseline justify-between">
         <h2
           id={headingId}

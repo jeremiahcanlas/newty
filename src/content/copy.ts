@@ -44,6 +44,9 @@ export const copy = {
   panel: {
     close: 'close',
   },
+  miniTimer: {
+    backToTimer: 'back to timer',
+  },
   nav: {
     label: 'panels',
     tasks: 'tasks',

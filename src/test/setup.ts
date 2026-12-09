@@ -1,3 +1,5 @@
+// First: React DOM reads what this adds as soon as it loads.
+import './animationEvent'
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'

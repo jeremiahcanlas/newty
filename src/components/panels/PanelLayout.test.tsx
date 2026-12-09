@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useTimerStore } from '../../store/timerStore'
@@ -107,5 +107,69 @@ describe('PanelLayout', () => {
     await user.click(miniTimer.getByRole('button', { name: 'pause' }))
     expect(useTimerStore.getState().timer.status).toBe('paused')
     expect(miniTimer.getByRole('button', { name: 'resume' })).toBeInTheDocument()
+    // Its own button works the timer without leaving the panel.
+    expect(screen.getByRole('region', { name: 'tasks' })).toBeInTheDocument()
+  })
+
+  it('goes back to the timer when the rest of the mini bar is tapped', async () => {
+    const user = renderLayout()
+    await user.click(navButton('stats'))
+    await user.click(within(screen.getByTestId('mini-timer')).getByRole('button', { name: 'back to timer' }))
+    expect(screen.queryByRole('region', { name: 'stats' })).not.toBeInTheDocument()
+    expect(navButton('stats')).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('fades and rises each panel in on phones', async () => {
+    const user = renderLayout()
+    await user.click(navButton('tasks'))
+    expect(screen.getByRole('region', { name: 'tasks' })).toHaveClass('max-md:motion-safe:animate-panel-in')
+    expect(screen.getByTestId('mini-timer')).toHaveClass('max-md:motion-safe:animate-fade-in')
+  })
+})
+
+describe('PanelLayout closing on a phone with motion allowed', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query }))
+    return () => vi.unstubAllGlobals()
+  })
+
+  const panelBox = (name: string) => screen.getByRole('region', { name, hidden: true }).parentElement
+
+  it('fades the panel out before the timer comes back', async () => {
+    const user = renderLayout()
+    await user.click(navButton('tasks'))
+    await user.keyboard('{Escape}')
+
+    // Still on screen while it fades, but out of reach of clicks and focus.
+    const leaving = panelBox('tasks')
+    expect(leaving).toHaveClass('max-md:motion-safe:animate-panel-out')
+    expect(leaving).toHaveAttribute('inert')
+    expect(screen.getByTestId('mini-timer')).toHaveClass('max-md:motion-safe:animate-fade-out')
+    expect(screen.getByTestId('timer-view')).toHaveClass('hidden')
+
+    // A child's animation ending (the panel's own fade in) is not the fade out.
+    fireEvent.animationEnd(screen.getByRole('region', { name: 'tasks', hidden: true }))
+    expect(panelBox('tasks')).toBeInTheDocument()
+
+    if (leaving) fireEvent.animationEnd(leaving)
+    expect(screen.queryByRole('region', { name: 'tasks', hidden: true })).not.toBeInTheDocument()
+    expect(screen.queryByTestId('mini-timer')).not.toBeInTheDocument()
+    expect(screen.getByTestId('timer-view')).not.toHaveClass('hidden')
+    expect(screen.getByTestId('timer-view')).toHaveClass('max-md:motion-safe:animate-fade-in')
+  })
+
+  it('does not fade the timer in on first load', () => {
+    renderLayout()
+    expect(screen.getByTestId('timer-view')).not.toHaveClass('max-md:motion-safe:animate-fade-in')
+  })
+
+  it('keeps the panel when it is reopened mid fade', async () => {
+    const user = renderLayout()
+    await user.click(navButton('tasks'))
+    await user.keyboard('{Escape}')
+    await user.click(navButton('tasks'))
+    const box = panelBox('tasks')
+    expect(box).not.toHaveAttribute('inert')
+    expect(box).not.toHaveClass('max-md:motion-safe:animate-panel-out')
   })
 })
