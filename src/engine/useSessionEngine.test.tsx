@@ -14,6 +14,8 @@ interface ScheduleCall {
   volume: number
   onDue: () => void
   cancel: ReturnType<typeof vi.fn>
+  /** How far the audio clock has fallen behind the wall clock since this chime was scheduled. */
+  lagMs: number
 }
 
 function createFakeScheduler() {
@@ -22,8 +24,9 @@ function createFakeScheduler() {
   const scheduler: ChimeScheduler = {
     schedule(kind, endsAt, volume, onDue) {
       const cancel = vi.fn()
-      calls.push({ kind, endsAt, volume, onDue, cancel })
-      return { cancel }
+      const call = { kind, endsAt, volume, onDue, cancel, lagMs: 0 }
+      calls.push(call)
+      return { cancel, msUntilStart: () => endsAt - Date.now() + call.lagMs }
     },
     onReady(listener) {
       readyListeners.add(listener)
@@ -118,6 +121,37 @@ describe('useSessionEngine', () => {
     act(() => vi.advanceTimersByTime(focusChime.endsAt - Date.now()))
     expect(timer().timer.phase).toBe('shortBreak')
     expect(focusChime.cancel).not.toHaveBeenCalled()
+  })
+
+  it('moves the chime once the audio clock has fallen well behind, as after sleep', () => {
+    vi.useFakeTimers()
+    const fake = createFakeScheduler()
+    render(<EngineHost scheduler={fake.scheduler} />)
+    act(() => timer().start(Date.now()))
+    const stale = fake.latest()
+    stale.lagMs = 10 * 60_000
+    act(() => vi.advanceTimersByTime(1_000))
+    expect(stale.cancel).toHaveBeenCalled()
+    expect(fake.calls).toHaveLength(2)
+    expect(fake.latest().endsAt).toBe(stale.endsAt)
+  })
+
+  it('rings at once when the session ends with its chime still minutes away', () => {
+    vi.useFakeTimers()
+    const fake = createFakeScheduler()
+    render(<EngineHost scheduler={fake.scheduler} />)
+    act(() => timer().start(Date.now()))
+    const stale = fake.latest()
+    // The laptop slept past the end: the wall clock jumped, the audio clock didn't.
+    const sleptMs = 30 * 60_000
+    stale.lagMs = sleptMs
+    act(() => vi.setSystemTime(Date.now() + sleptMs))
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(stale.cancel).toHaveBeenCalled()
+    // The chime that rings now comes before the one for the break that starts by itself.
+    expect(fake.calls[1]).toMatchObject({ kind: 'focusEnd', endsAt: Date.now() })
   })
 
   it('records a session that ended while the page was closed, and leaves the break ready', () => {

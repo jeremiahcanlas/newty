@@ -6,6 +6,8 @@ export type ChimeKind = 'focusEnd' | 'breakEnd'
 
 export interface ScheduledChime {
   cancel(): void
+  /** Time left on the audio clock before it sounds; zero or less once it has. */
+  msUntilStart(): number
 }
 
 export interface ChimeScheduler {
@@ -69,7 +71,7 @@ const RELEASE_PADDING_SECONDS = 0.05
 const MAX_CHIME_GAIN = 0.75
 const MS_PER_SECOND = 1_000
 
-const NOTHING_SCHEDULED: ScheduledChime = { cancel: () => {} }
+const NOTHING_SCHEDULED: ScheduledChime = { cancel: () => {}, msUntilStart: () => 0 }
 
 function scheduleNote(
   ctx: ChimeAudioContext,
@@ -132,14 +134,16 @@ export function scheduleChimeNodes(
       marker.onended = null
       for (const source of [...notes, marker]) source.stop()
     },
+    msUntilStart: () => (whenSeconds - ctx.currentTime) * MS_PER_SECOND,
   }
 }
 
 let sharedContext: AudioContext | null = null
 const readyListeners = new Set<() => void>()
 
-function resumeIfSuspended(context: AudioContext): void {
-  if (context.state !== 'suspended') return
+// Also covers Safari's 'interrupted' state, entered when a call or another app takes audio.
+function resumeIfStopped(context: AudioContext): void {
+  if (context.state === 'running' || context.state === 'closed') return
   // Resuming fails only if the browser refuses audio; the fallback timer still ends the session.
   context.resume().catch(() => undefined)
 }
@@ -147,28 +151,31 @@ function resumeIfSuspended(context: AudioContext): void {
 /** Creates or resumes the one AudioContext. Browsers only allow this during a click or key press. */
 export function unlockAudio(): void {
   if (sharedContext) {
-    resumeIfSuspended(sharedContext)
+    resumeIfStopped(sharedContext)
     return
   }
   if (typeof AudioContext !== 'function') return
   sharedContext = new AudioContext()
-  resumeIfSuspended(sharedContext)
+  resumeIfStopped(sharedContext)
   // A session can already be running when audio arrives (the page was reloaded
   // mid-session), and its chime couldn't be scheduled until now.
   for (const listener of readyListeners) listener()
 }
 
-const UNLOCK_EVENTS = ['pointerdown', 'keydown'] as const
+// A touch counts as a gesture only when the finger lifts, so pointerdown alone isn't enough.
+const UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'keydown'] as const
 
+/** Tries on each click, tap or key press until the audio context is actually running. */
 export function unlockAudioOnFirstGesture(): () => void {
-  function unlockOnce() {
+  function unlockUntilRunning() {
     unlockAudio()
-    stopListening()
+    // resume() settles later, so a context it just woke is noticed on the next event.
+    if (sharedContext?.state === 'running') stopListening()
   }
   function stopListening() {
-    for (const type of UNLOCK_EVENTS) window.removeEventListener(type, unlockOnce)
+    for (const type of UNLOCK_EVENTS) window.removeEventListener(type, unlockUntilRunning)
   }
-  for (const type of UNLOCK_EVENTS) window.addEventListener(type, unlockOnce)
+  for (const type of UNLOCK_EVENTS) window.addEventListener(type, unlockUntilRunning)
   return stopListening
 }
 

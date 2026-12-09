@@ -87,6 +87,12 @@ describe('scheduleChimeNodes', () => {
     expect(onDue).toHaveBeenCalledTimes(1)
   })
 
+  it('says how long until it sounds, on the audio clock', () => {
+    const fake = createFakeContext()
+    const chime = scheduleChimeNodes(fake.context, 'focusEnd', 12, 0.5, vi.fn())
+    expect(chime.msUntilStart()).toBe(2_000)
+  })
+
   it('stops every node and forgets onDue when cancelled', () => {
     const fake = createFakeContext()
     const onDue = vi.fn()
@@ -134,6 +140,45 @@ describe('audio unlocking', () => {
     expect(created).toHaveLength(1)
     expect(created[0]?.resume).toHaveBeenCalledTimes(1)
     stopListening()
+  })
+
+  it('keeps listening after a touch press, which browsers do not accept, until audio runs', async () => {
+    let allowed = false
+    const resume = vi.fn()
+    vi.stubGlobal(
+      'AudioContext',
+      class FakeAudioContext {
+        state = 'suspended'
+        async resume() {
+          resume()
+          if (allowed) this.state = 'running'
+        }
+      },
+    )
+    const { unlockAudioOnFirstGesture } = await import('./chime')
+    const stopListening = unlockAudioOnFirstGesture()
+    window.dispatchEvent(new Event('pointerdown'))
+    allowed = true
+    window.dispatchEvent(new Event('pointerup'))
+    expect(resume).toHaveBeenCalledTimes(2)
+    window.dispatchEvent(new Event('pointerup'))
+    window.dispatchEvent(new Event('pointerdown'))
+    expect(resume).toHaveBeenCalledTimes(2)
+    stopListening()
+  })
+
+  it('resumes audio that Safari has interrupted', async () => {
+    const resume = vi.fn(async () => undefined)
+    vi.stubGlobal(
+      'AudioContext',
+      class FakeAudioContext {
+        state = 'interrupted'
+        resume = resume
+      },
+    )
+    const { unlockAudio } = await import('./chime')
+    unlockAudio()
+    expect(resume).toHaveBeenCalled()
   })
 
   it('tells listeners once, when audio first becomes available', async () => {
