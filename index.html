@@ -2,9 +2,28 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#161b33" />
+    <meta name="description" content="A calm focus timer." />
     <title>newty</title>
+    <script>
+      // Applies the saved theme before first paint, so dark mode never flashes light.
+      // Same rule as src/hooks/useTheme.ts; the key is STORAGE_KEYS.settings.
+      ;(function () {
+        var theme = 'system'
+        try {
+          var saved = JSON.parse(localStorage.getItem('newty:settings') || 'null')
+          if (saved && saved.state && saved.state.settings) theme = saved.state.settings.theme
+        } catch (error) {
+          // Unreadable settings: fall back to the system theme, as the app does.
+        }
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && prefersDark))
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

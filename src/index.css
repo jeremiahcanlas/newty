@@ -20,43 +20,112 @@
   --color-focus: var(--nt-focus);
   --color-break: var(--nt-break);
   --color-chart: var(--nt-chart);
+  /* Accent-colored text: a deeper shade of the accent, so small text passes 4.5:1. */
+  --color-emphasis: var(--nt-emphasis);
+  /* Focus outlines need 3:1 against the page in both themes. */
+  --color-ring: var(--nt-emphasis);
+  --color-danger: var(--nt-danger);
 
   --font-sans: "Lexend Variable", system-ui, sans-serif;
 }
 
 @theme {
-  /* The ring's calm pulse: one swell every 6 seconds. The glow uses
-     currentColor, so it follows whichever accent (focus or break) the arc has. */
+  /* Width of the side panel on desktop; the grid column and the panel share it. */
+  --spacing-panel: 22.5rem;
+
+  /* Chart axis, day and value labels: one step below text-xs. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  /* The calm pulse of the round glow behind the digits while the timer runs: it
+     swells and fades once every 6 seconds. Opacity and scale only, so it stays smooth. */
   --animate-breathe: breathe 6s ease-in-out infinite;
+
+  /* Phone panels: fade and rise in, fade and sink out. Fade outs have their own
+     keyframes: swapping only the direction of an animation that has already run doesn't
+     restart it, it jumps to the end. They keep their last frame (forwards) so nothing
+     flashes back before the panel is removed. */
+  --animate-panel-in: panel-in 250ms ease-out;
+  --animate-panel-out: panel-out 250ms ease-in forwards;
+  --animate-fade-in: fade-in 250ms ease-out;
+  --animate-fade-out: fade-out 250ms ease-in forwards;
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes panel-out {
+    to {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
 
   @keyframes breathe {
     0%,
     100% {
-      filter: drop-shadow(0 0 1px color-mix(in srgb, currentColor 70%, transparent));
-      opacity: 0.82;
+      opacity: 0.3;
+      transform: scale(0.9);
     }
     50% {
-      filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 75%, transparent));
       opacity: 1;
+      transform: scale(1.05);
     }
   }
 }
 
+/* A soft disc of color behind the digits, in the accent the text color sets. Its
+   strength is per theme: a light page washes a faint glow out. */
+@utility timer-glow {
+  background: radial-gradient(circle, color-mix(in srgb, currentColor var(--nt-timer-glow-strength), transparent) 0%, transparent 70%);
+}
+
+/* The ring arc's steady glow, drawn with currentColor so it follows the accent
+   (focus or break) the arc has. */
+@utility arc-glow {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 72%, transparent));
+}
+
+/* The soft glow behind the big digits in dark mode, in the digits' own color.
+   Not named text-glow: that would collide with the `glow` color token. */
+@utility halo {
+  text-shadow: 0 0 36px color-mix(in srgb, currentColor 75%, transparent);
+}
+
 :root {
-  --nt-bg: #f2f1f8;
-  --nt-glow: #ffffff;
+  /* Slate and indigo: a gender-neutral light theme that echoes the dark theme's indigo. */
+  --nt-bg: #dadde7;
+  --nt-glow: #eceef4;
   --nt-panel: #ffffff;
   --nt-ink: #1e2347;
-  --nt-wordmark: #c2508a;
+  --nt-wordmark: #3f49b8;
   --nt-text: #1e2347;
-  --nt-muted: #5d6288;
+  --nt-muted: #4a4f6e;
   --nt-line: #b9bbd3;
-  --nt-track: #e4e3ef;
-  --nt-tick: #d3d4e4;
+  --nt-track: #c9cddb;
+  --nt-tick: #c3c7d6;
   --nt-tick-major: #7d84a6;
-  --nt-focus: #d9649f;
-  --nt-break: #2f7fa8;
-  --nt-chart: #cf5895;
+  --nt-focus: #4b56c8;
+  --nt-break: #00836c;
+  --nt-chart: #5560cc;
+  --nt-emphasis: #343ea8;
+  --nt-danger: #b42d45;
+  --nt-timer-glow-strength: 30%;
   color-scheme: light;
 }
 
@@ -75,6 +144,9 @@
   --nt-focus: #f7c2e6;
   --nt-break: #bfe3f5;
   --nt-chart: #db74b4;
+  --nt-emphasis: #f7c2e6;
+  --nt-danger: #e9a3b8;
+  --nt-timer-glow-strength: 20%;
   color-scheme: dark;
 }
 
