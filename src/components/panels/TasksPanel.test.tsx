@@ -34,6 +34,15 @@ describe('TasksPanel', () => {
     expect(addInput()).toHaveValue('')
   })
 
+  // iOS Safari zooms the page on focusing a field with text under 16px (text-base).
+  it('uses 16px text in both task fields on touch screens', async () => {
+    const user = renderPanel()
+    expect(addInput()).toHaveClass('pointer-coarse:text-base')
+    await addTasks(user, 'write')
+    await user.click(screen.getByRole('button', { name: copy.tasks.edit('write') }))
+    expect(screen.getByRole('textbox', { name: copy.tasks.rename('write') })).toHaveClass('pointer-coarse:text-base')
+  })
+
   it('ignores a blank task', async () => {
     const user = renderPanel()
     await user.type(addInput(), '   {Enter}')

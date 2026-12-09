@@ -48,7 +48,7 @@ export function TaskTitleEditor({ title, onFinish }: TaskTitleEditorProps) {
       onChange={(event) => setDraft(event.target.value)}
       onKeyDown={handleKeyDown}
       onBlur={() => finish(draft, false)}
-      className={`min-w-0 flex-1 rounded-sm border-b border-focus bg-transparent py-0.5 text-sm font-light text-text ${FOCUS_RING}`}
+      className={`min-w-0 flex-1 rounded-sm border-b border-focus bg-transparent py-0.5 text-sm font-light text-text pointer-coarse:text-base ${FOCUS_RING}`}
     />
   )
 }
