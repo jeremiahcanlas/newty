@@ -169,11 +169,8 @@ export function Ring({
           fill="none"
           strokeWidth={shape.strokeWidth}
         />
-        {/* `color` drives both the arc and the breathing glow, which is drawn with currentColor. */}
-        <g
-          data-testid="ring-arc"
-          className={[isBreak ? 'text-break' : 'text-focus', status === 'running' ? 'motion-safe:animate-breathe' : ''].join(' ')}
-        >
+        {/* `color` drives both the arc and its steady glow, which is drawn with currentColor. */}
+        <g data-testid="ring-arc" className={`arc-glow ${isBreak ? 'text-break' : 'text-focus'}`}>
           <path
             className="stroke-current"
             d={describeArc(CENTER, CENTER, shape.radius, 0, sweep)}

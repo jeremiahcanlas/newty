@@ -8,7 +8,7 @@ A calm focus timer you set by turning a dial. Tasks, stats and settings open bes
 
 ## Features
 
-- **A dial for a timer.** Drag the ring, or use the arrow keys, to set the focus length from 1 to 60 minutes. While a session runs, the pink arc pulses slowly. Breaks start as a full blue ring that drains.
+- **A dial for a timer.** Drag the ring, or use the arrow keys, to set the focus length from 1 to 60 minutes. The arc glows steadily (indigo in light mode, pink in dark), and while a session runs the glow behind the numbers pulses slowly. Breaks start as a full ring (blue in dark mode, teal in light) that drains.
 - **Focus, short and long breaks,** with the next session starting on its own if you want it to.
 - **A two-note chime** made in the browser with Web Audio, so there's no sound file. Desktop notifications fire too, when the tab is in the background.
 - **Tasks.** Pick what you're working on, and each finished focus session counts toward it.

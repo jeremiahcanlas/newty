@@ -103,6 +103,26 @@ describe('TimerScreen', () => {
     expect(clock()).toHaveTextContent('5:00')
   })
 
+  it('fades a round, pulsing glow behind the digits in while running and out on pause', async () => {
+    const user = renderScreen()
+    const glow = () => screen.getByTestId('timer-glow')
+    const pulse = () => screen.getByTestId('timer-glow-pulse')
+    expect(glow()).toHaveClass('opacity-0', 'motion-safe:transition-opacity')
+    // Shown in both themes (light mode has its own background so the glow reads there too).
+    expect(glow()).not.toHaveClass('hidden')
+    await user.click(screen.getByRole('button', { name: 'focus' }))
+    expect(glow()).toHaveClass('opacity-100')
+    expect(pulse()).toHaveClass('rounded-full', 'motion-safe:animate-breathe')
+    expect(pulse()).not.toHaveClass('[animation-play-state:paused]')
+    // The digits keep a still halo; the pulse is the round glow, not their text-shadow.
+    expect(clock()).toHaveClass('dark:halo')
+    expect(clock().className).not.toMatch(/animate-/)
+    await user.click(screen.getByRole('button', { name: 'pause' }))
+    expect(glow()).toHaveClass('opacity-0')
+    // Frozen rather than reset, so resuming continues the swell where it was.
+    expect(pulse()).toHaveClass('[animation-play-state:paused]')
+  })
+
   it('shows one dot per session in the cycle', () => {
     act(() => useTimerStore.setState({ timer: { ...timer().timer, completedInCycle: 2 } }))
     renderScreen()

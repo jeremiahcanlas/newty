@@ -75,14 +75,10 @@ describe('Ring as the focus length slider', () => {
 })
 
 describe('Ring visuals', () => {
-  it('breathes only while running', () => {
-    renderRing({ status: 'running' })
-    expect(screen.getByTestId('ring-arc')).toHaveClass('motion-safe:animate-breathe')
-  })
-
-  it.each<RingProps['status']>(['ready', 'paused'])('stays still while %s', (status) => {
+  it.each<RingProps['status']>(['ready', 'running', 'paused'])('glows steadily, without pulsing, while %s', (status) => {
     renderRing({ status })
-    expect(screen.getByTestId('ring-arc')).not.toHaveClass('motion-safe:animate-breathe')
+    expect(screen.getByTestId('ring-arc')).toHaveClass('arc-glow')
+    expect(screen.getByTestId('ring-arc').getAttribute('class')).not.toMatch(/animate-/)
   })
 
   it('fades the minute marks during a break', () => {

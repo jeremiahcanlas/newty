@@ -84,17 +84,19 @@ Color tokens (defined once in the Tailwind theme, never inline):
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| background | `#161b33` with a soft `#2b2550` radial glow behind the ring | `#f2f1f8` with a white radial glow | page |
+| background | `#161b33` with a soft `#2b2550` radial glow behind the ring | `#dadde7` with a soft `#eceef4` radial glow | page |
 | panel surface | `#1c2140` | `#ffffff` (builder may tune) | panels on phone |
-| ink (digits, wordmark) | `#f7c2e6` | `#1e2347` digits, `#c2508a` wordmark | big type |
+| ink (digits, wordmark) | `#f7c2e6` | `#1e2347` digits, `#3f49b8` wordmark | big type |
 | text | `#d9dbef` | `#1e2347` | body |
-| muted text | `#8a8fb5` | `#5d6288` | labels, nav |
+| muted text | `#8a8fb5` | `#4a4f6e` | labels, nav |
 | line | `#4a4f78` | `#b9bbd3` | button borders |
-| track and minor ticks | `#262b4f` / `#3a3f68` | `#e4e3ef` / `#d3d4e4` | ring |
+| track and minor ticks | `#262b4f` / `#3a3f68` | `#c9cddb` / `#c3c7d6` | ring |
 | major ticks | `#8a8fb5` | `#7d84a6` | ring |
-| focus accent | `#f7c2e6` | `#d9649f` | focus arc, knob, current task |
-| break accent | `#bfe3f5` | `#2f7fa8` | break ring |
-| chart bars | `#db74b4` | `#cf5895` | stats chart (both checked with the dataviz palette validator: lightness band, chroma and 3:1 contrast against the surface) |
+| focus accent | `#f7c2e6` | `#4b56c8` | focus arc, knob, current task |
+| break accent | `#bfe3f5` | `#00836c` | break ring |
+| chart bars | `#db74b4` | `#5560cc` | stats chart (both checked with the dataviz palette validator: lightness band, chroma and 3:1 contrast against the surface) |
+
+The light column is the slate-and-indigo palette that replaced the original pink light theme (a gender-neutral look); dark mode keeps its pink.
 
 Theme follows the system setting by default, with a System / Light / Dark override in settings. Switch themes with CSS (class on `<html>` plus `prefers-color-scheme`) so nothing flashes on load.
 

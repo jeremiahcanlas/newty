@@ -17,6 +17,7 @@ export function TimerScreen() {
 
   const isBreak = timer.phase !== 'focus'
   const hasStarted = timer.status !== 'ready'
+  const isRunning = timer.status === 'running'
 
   useDocumentTitle(hasStarted ? copy.documentTitle(clock, timer.phase) : copy.appName)
 
@@ -49,7 +50,20 @@ export function TimerScreen() {
           onFocusMinutesChange={(minutes) => updateSettings({ focusMinutes: minutes })}
           size="large"
         >
-          <div className="flex flex-col items-center gap-3">
+          {/* Always rendered so it can fade: the outer box fades in and out with running,
+              and the inner circle pulses, frozen while paused so resuming carries on. */}
+          <div
+            data-testid="timer-glow"
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-[18%] duration-1000 ease-in-out motion-safe:transition-opacity ${isRunning ? 'opacity-100' : 'opacity-0'}`}
+          >
+            <div
+              data-testid="timer-glow-pulse"
+              className={`timer-glow size-full rounded-full motion-safe:animate-breathe ${isRunning ? '' : '[animation-play-state:paused]'} ${isBreak ? 'text-break' : 'text-focus'}`}
+            />
+          </div>
+          {/* relative: painted above the glow, which is positioned. */}
+          <div className="relative flex flex-col items-center gap-3">
             <SessionDots total={longBreakEvery} done={timer.completedInCycle} isBreak={isBreak} />
             <p
               data-testid="clock"
