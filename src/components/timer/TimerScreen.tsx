@@ -5,6 +5,7 @@ import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useTasksStore } from '../../store/tasksStore'
 import { Ring } from '../ring/Ring'
+import { ClockText } from './ClockText'
 import { Controls } from './Controls'
 import { SessionDots } from './SessionDots'
 import { useTimerControls } from './useTimerControls'
@@ -74,15 +75,15 @@ export function TimerScreen() {
             <SessionDots total={longBreakEvery} done={timer.completedInCycle} isBreak={isBreak} />
             <p
               data-testid="clock"
-              className={`text-6xl leading-none font-extralight tabular-nums text-ink dark:halo sm:text-7xl ${isBreak ? 'dark:text-break' : ''}`}
+              className={`text-6xl leading-none font-extralight text-ink dark:halo sm:text-7xl ${isBreak ? 'dark:text-break' : ''}`}
             >
-              {clock}
+              <ClockText clock={clock} />
             </p>
             {showHints && !hasStarted && !isBreak && (
-              // Faded rather than removed, so the clock above it doesn't shift.
+              // Hangs below the clock, out of the flow: the clock stays put when it comes and goes.
               <p
                 aria-hidden={hasUsedRing}
-                className={`text-xs font-light text-muted duration-700 motion-safe:transition-opacity ${hasUsedRing ? 'opacity-0' : 'opacity-100'}`}
+                className={`absolute top-full mt-3 text-xs font-light whitespace-nowrap text-muted duration-700 motion-safe:transition-opacity ${hasUsedRing ? 'opacity-0' : 'opacity-100'}`}
               >
                 {copy.ring.dragHint}
               </p>

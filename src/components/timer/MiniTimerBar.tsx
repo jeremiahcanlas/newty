@@ -1,4 +1,5 @@
 import { copy } from '../../content/copy'
+import { ClockText } from './ClockText'
 import { useSettingsStore } from '../../store/settingsStore'
 import { Ring } from '../ring/Ring'
 import { useTimerControls } from './useTimerControls'
@@ -38,7 +39,9 @@ export function MiniTimerBar({ isLeaving, onReturnToTimer }: MiniTimerBarProps) 
         focusMinutes={focusMinutes}
         size="mini"
       />
-      <span className={`text-xl font-extralight tabular-nums ${isBreak ? 'text-break' : 'text-ink'}`}>{clock}</span>
+      <span className={`text-xl font-extralight ${isBreak ? 'text-break' : 'text-ink'}`}>
+        <ClockText clock={clock} />
+      </span>
       <button
         type="button"
         onClick={runPrimaryAction}

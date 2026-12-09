@@ -154,6 +154,11 @@ describe('TimerScreen drag hint', () => {
     expect(hint()).toHaveAttribute('aria-hidden', 'true')
   })
 
+  it('hangs below the clock without taking space, so the clock stays put on start and reset', () => {
+    renderScreen()
+    expect(hint()).toHaveClass('absolute', 'top-full')
+  })
+
   it('shows again on the next visit', async () => {
     const user = renderScreen()
     screen.getByRole('slider', { name: 'focus length' }).focus()
