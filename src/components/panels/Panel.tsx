@@ -18,7 +18,9 @@ export function Panel({ id, title, onClose, children }: PanelProps) {
 
   useEffect(() => {
     // Moving focus here tells keyboard and screen reader users the panel has opened.
-    headingRef.current?.focus()
+    // preventScroll: on desktop the column is still gliding open, and a scrolling focus
+    // would shift it sideways to bring the heading into view. A new panel starts at the top.
+    headingRef.current?.focus({ preventScroll: true })
   }, [])
 
   return (

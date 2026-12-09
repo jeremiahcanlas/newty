@@ -53,7 +53,11 @@ export function PanelLayout({ openPanel, onTogglePanel, onClose, panels }: Panel
       </div>
 
       {openPanel && (
-        <div className="flex-1 md:col-start-2 md:row-span-2 md:row-start-1 md:overflow-x-hidden md:overflow-y-auto md:border-l md:border-line">
+        // `relative` makes this box clip absolutely positioned content too (the theme's
+        // sr-only radios): unclipped, they stick out past the window while the column
+        // glides open and the page grows a horizontal scrollbar. The dividing line is an
+        // inset shadow, not a border, so it takes no width from the fixed-width panel.
+        <div className="relative flex-1 md:col-start-2 md:row-span-2 md:row-start-1 md:overflow-x-hidden md:overflow-y-auto md:shadow-[inset_1px_0_0_var(--color-line)]">
           <Panel key={openPanel} id={openPanel} title={copy.nav[openPanel]} onClose={onClose}>
             {panels[openPanel]}
           </Panel>

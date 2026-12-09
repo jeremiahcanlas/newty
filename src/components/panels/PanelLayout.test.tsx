@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useTimerStore } from '../../store/timerStore'
 import { resetStores } from '../../test/resetStores'
 import { PanelLayout } from './PanelLayout'
@@ -58,6 +58,34 @@ describe('PanelLayout', () => {
     await user.click(screen.getByRole('button', { name: 'close' }))
     expect(screen.queryByRole('region', { name: 'settings' })).not.toBeInTheDocument()
     expect(navButton('settings')).toHaveFocus()
+  })
+
+  it("clips the panel's absolutely positioned content inside its own scroll box", async () => {
+    // jsdom has no layout, so this checks the cause: overflow only clips absolutely
+    // positioned children (like sr-only radios) when the scroll box is positioned too.
+    const user = renderLayout()
+    await user.click(navButton('settings'))
+    const scrollBox = screen.getByRole('region', { name: 'settings' }).parentElement
+    expect(scrollBox).toHaveClass('md:overflow-x-hidden', 'relative')
+  })
+
+  it('keeps the fixed-width panel from overflowing its column', async () => {
+    // A border would take 1px from the column, leaving the 360px panel 1px too wide,
+    // which Chrome sometimes turns into a page-wide horizontal scrollbar.
+    const user = renderLayout()
+    await user.click(navButton('stats'))
+    const scrollBox = screen.getByRole('region', { name: 'stats' }).parentElement
+    expect(scrollBox?.className).not.toMatch(/\bmd:border-l\b/)
+  })
+
+  it('moves focus to the heading without scrolling anything sideways', async () => {
+    // The column is still gliding open when focus lands, so a scrolling focus would
+    // push the hidden-overflow column sideways to bring the heading into view.
+    const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus')
+    const user = renderLayout()
+    await user.click(navButton('tasks'))
+    expect(focusSpy).toHaveBeenLastCalledWith({ preventScroll: true })
+    focusSpy.mockRestore()
   })
 
   it('switches straight to another panel', async () => {
