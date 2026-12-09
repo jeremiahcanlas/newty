@@ -5,6 +5,8 @@ import type { Task } from './tasksStore'
 
 beforeEach(resetStores)
 
+const sampleTask: Task = { id: 's1', title: 'sample', done: false, sessions: 2, createdAt: 1, sample: true }
+
 function state() {
   return useTasksStore.getState()
 }
@@ -78,11 +80,30 @@ describe('tasks store', () => {
   })
 
   it('removes sample tasks and keeps real ones', () => {
-    const sampleTask: Task = { id: 's1', title: 'sample', done: false, sessions: 2, createdAt: 1, sample: true }
     state().addSampleTasks([sampleTask], 's1')
     state().addTask('real')
     state().removeSampleTasks()
     expect(titles()).toEqual(['real'])
-    expect(state().currentTaskId).toBeNull()
+    expect(state().currentTaskId).toBe(state().tasks[0].id)
+  })
+
+  it('keeps a sample task that was renamed into a real one', () => {
+    state().addSampleTasks([sampleTask], 's1')
+    state().renameTask('s1', 'my report')
+    state().removeSampleTasks()
+    expect(titles()).toEqual(['my report'])
+  })
+
+  it('leaves a sample task alone when it is saved under the same name', () => {
+    state().addSampleTasks([sampleTask], 's1')
+    state().renameTask('s1', ' sample ')
+    state().removeSampleTasks()
+    expect(titles()).toEqual([])
+  })
+
+  it('makes a new task current in place of a sample one', () => {
+    state().addSampleTasks([sampleTask], 's1')
+    state().addTask('my report')
+    expect(state().currentTaskId).toBe(state().tasks[1].id)
   })
 })

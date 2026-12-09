@@ -52,12 +52,23 @@ export const useTasksStore = create<TasksStore>()(
           createdAt: Date.now(),
           sample: false,
         }
-        set((state) => ({ tasks: [...state.tasks, task], currentTaskId: state.currentTaskId ?? task.id }))
+        set((state) => {
+          // A sample task is only a placeholder, so someone's own first task takes over from it.
+          const current = state.tasks.find((existing) => existing.id === state.currentTaskId)
+          const currentTaskId = current && !current.sample ? current.id : task.id
+          return { tasks: [...state.tasks, task], currentTaskId }
+        })
       },
       renameTask: (id, title) => {
         const trimmed = title.trim()
         if (!trimmed) return
-        set((state) => ({ tasks: state.tasks.map((task) => (task.id === id ? { ...task, title: trimmed } : task)) }))
+        set((state) => ({
+          // Renaming makes a sample task the person's own, so clearing the sample keeps it.
+          // (The editor also saves on blur, so an unchanged title doesn't count as renaming.)
+          tasks: state.tasks.map((task) =>
+            task.id === id && task.title !== trimmed ? { ...task, title: trimmed, sample: false } : task,
+          ),
+        }))
       },
       toggleDone: (id) =>
         set((state) => {

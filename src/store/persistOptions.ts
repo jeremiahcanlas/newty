@@ -1,4 +1,6 @@
+import { createJSONStorage } from 'zustand/middleware'
 import type { PersistOptions } from 'zustand/middleware'
+import { getSafeStorage } from './safeStorage'
 
 /** Bump this, and add a migration below, when a saved shape changes. */
 export const STORAGE_VERSION = 1
@@ -26,6 +28,7 @@ export function validatedPersistOptions<State, Snapshot>(
 ): PersistOptions<State, Snapshot> {
   return {
     name: config.name,
+    storage: createJSONStorage<Snapshot>(getSafeStorage),
     version: STORAGE_VERSION,
     partialize: config.partialize,
     // No older versions exist yet, so any mismatch is unknown data: start from defaults.
