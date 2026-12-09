@@ -63,6 +63,20 @@ describe('Ring as the focus length slider', () => {
     expect(onFocusMinutesChange).toHaveBeenCalledTimes(2)
   })
 
+  it.each([
+    ['a press in the middle, where the clock is', { clientX: 140, clientY: 100 }],
+    ['a right click', { clientX: 200, clientY: 100, button: 2 }],
+  ])('ignores %s', (_, press) => {
+    const { onFocusMinutesChange } = renderRing()
+    const slider = screen.getByRole('slider')
+    slider.setPointerCapture = vi.fn()
+    slider.getBoundingClientRect = () => new DOMRect(0, 0, 200, 200)
+
+    fireEvent.pointerDown(slider, { pointerId: 1, ...press })
+    fireEvent.pointerMove(slider, { pointerId: 1, clientX: 100, clientY: 200 })
+    expect(onFocusMinutesChange).not.toHaveBeenCalled()
+  })
+
   it.each<[string, Partial<RingProps>]>([
     ['while running', { status: 'running' }],
     ['while paused', { status: 'paused' }],

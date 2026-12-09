@@ -71,6 +71,34 @@ describe('useKeyboardShortcuts', () => {
     expect(onShortcut).not.toHaveBeenCalled()
   })
 
+  it('keeps Space for the timer on the ring slider, which has no use for it', async () => {
+    const { onShortcut, user } = renderHost(<div role="slider" aria-label="ring" aria-valuenow={25} tabIndex={0} />)
+    screen.getByRole('slider', { name: 'ring' }).focus()
+    await user.keyboard(' ')
+    expect(onShortcut).toHaveBeenCalledWith(' ')
+  })
+
+  it.each(['checkbox', 'radio', 'range'])('still closes with Escape from a focused %s', async (type) => {
+    const { onShortcut, user } = renderHost(<input type={type} aria-label="control" />)
+    screen.getByLabelText('control').focus()
+    await user.keyboard('{Escape}')
+    expect(onShortcut).toHaveBeenCalledWith('Escape')
+  })
+
+  it.each(['checkbox', 'radio', 'range'])('leaves Space to a focused %s', async (type) => {
+    const { onShortcut, user } = renderHost(<input type={type} aria-label="control" />)
+    screen.getByLabelText('control').focus()
+    await user.keyboard(' ')
+    expect(onShortcut).not.toHaveBeenCalled()
+  })
+
+  it('leaves Escape to a text field', async () => {
+    const { onShortcut, user } = renderHost(<input aria-label="field" />)
+    await user.click(screen.getByRole('textbox', { name: 'field' }))
+    await user.keyboard('{Escape}')
+    expect(onShortcut).not.toHaveBeenCalled()
+  })
+
   it('steps aside while a dialog is open, since the page behind it is inert', async () => {
     const { onShortcut, user } = renderHost(
       <dialog open>

@@ -5,10 +5,12 @@ const SHORTCUT_KEYS = [' ', 'r', 's', 'Escape', '?'] as const
 export type ShortcutKey = (typeof SHORTCUT_KEYS)[number]
 
 const TYPING_SELECTOR = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+// Inputs that use Space or the arrow keys but take no text, so Escape can still close the panel.
+const NON_TEXT_INPUT_SELECTOR = 'input[type="checkbox"], input[type="radio"], input[type="range"]'
 // Elements where Space already does something (presses a button, toggles a switch).
 // Handling Space here too would run the action twice: once on keydown, once on click.
 const OWNS_SPACE_SELECTOR =
-  'button, a[href], summary, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [role="tab"], [role="menuitem"]'
+  'button, a[href], summary, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="tab"], [role="menuitem"]'
 
 function isShortcutKey(key: string): key is ShortcutKey {
   return SHORTCUT_KEYS.some((shortcut) => shortcut === key)
@@ -24,7 +26,8 @@ function shouldIgnore(event: KeyboardEvent, key: ShortcutKey): boolean {
   // A modal dialog makes the page behind it inert, so its shortcuts wait until the dialog closes.
   if (document.querySelector('dialog[open]')) return true
   if (!(event.target instanceof Element)) return false
-  if (event.target.closest(TYPING_SELECTOR)) return true
+  const typingTarget = event.target.closest(TYPING_SELECTOR)
+  if (typingTarget) return key !== 'Escape' || !typingTarget.matches(NON_TEXT_INPUT_SELECTOR)
   return key === ' ' && event.target.closest(OWNS_SPACE_SELECTOR) !== null
 }
 

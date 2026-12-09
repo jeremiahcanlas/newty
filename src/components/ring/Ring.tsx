@@ -3,7 +3,7 @@ import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { copy } from '../../content/copy'
 import { SETTING_LIMITS } from '../../store/settingsDefaults'
 import type { Phase, TimerStatus } from '../../timer/types'
-import { angleToMinutes, arcSweepDegrees, clampFocusMinutes, describeArc, dragMinutes, pointerAngle, polarToCartesian } from './ringGeometry'
+import { angleToMinutes, arcSweepDegrees, clampFocusMinutes, describeArc, dragMinutes, pointerAngle, pointerDistance, polarToCartesian } from './ringGeometry'
 
 export type RingSize = 'large' | 'mini'
 
@@ -39,6 +39,12 @@ const SHAPES: Record<RingSize, RingShape> = {
 
 const TICK_RADIUS = 96
 const KNOB_RADIUS = 8
+// A drag starts on the ring, not on the clock inside it. This radius reaches well inside
+// the line so a fingertip doesn't have to be exact. The class is the same circle as an
+// inset: (100 - 68) / 200 = 16%.
+const MIN_PRESS_RADIUS = 68
+const PRESS_DEAD_ZONE_CLASS = 'inset-[16%]'
+const PRIMARY_BUTTON = 0
 // Dash patterns that land a mark on every minute (minor) and every five minutes (major)
 // around a circle of radius 96; rotated so the first mark sits at 12 o'clock.
 const MINOR_TICKS = { dasharray: '1 9.053', width: 5 }
@@ -106,9 +112,10 @@ export function Ring({
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (!isAdjustable) return
-    event.currentTarget.setPointerCapture(event.pointerId)
+    if (!isAdjustable || event.button !== PRIMARY_BUTTON) return
     const rect = event.currentTarget.getBoundingClientRect()
+    if (pointerDistance(event.clientX, event.clientY, rect) < MIN_PRESS_RADIUS / CENTER) return
+    event.currentTarget.setPointerCapture(event.pointerId)
     changeTo(angleToMinutes(pointerAngle(event.clientX, event.clientY, rect)))
   }
 
@@ -182,6 +189,8 @@ export function Ring({
         </g>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
+      {/* Only changes the cursor: no grab hand where a press does nothing. */}
+      {isAdjustable && <div aria-hidden="true" className={`absolute cursor-default rounded-full ${PRESS_DEAD_ZONE_CLASS}`} />}
     </div>
   )
 }

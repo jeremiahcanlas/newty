@@ -62,6 +62,17 @@ export function dragMinutes(previousMinutes: number, pointerMinutes: number): nu
   return pointerMinutes
 }
 
+/** How far a point is from the dial's centre: 0 at the centre, 1 at the edge of the box. */
+export function pointerDistance(
+  clientX: number,
+  clientY: number,
+  rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>,
+): number {
+  const dx = clientX - (rect.left + rect.width / 2)
+  const dy = clientY - (rect.top + rect.height / 2)
+  return Math.hypot(dx, dy) / (rect.width / 2)
+}
+
 export function pointerAngle(
   clientX: number,
   clientY: number,
