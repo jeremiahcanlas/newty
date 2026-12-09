@@ -28,6 +28,13 @@ describe('settings store', () => {
     expect(useSettingsStore.getState().settings.focusMinutes).toBe(40)
   })
 
+  it('keeps settings saved before a newer setting existed, filling it with its default', () => {
+    const { showHints: _added, ...olderSettings } = { ...DEFAULT_SETTINGS, focusMinutes: 40 }
+    localStorage.setItem(KEY, JSON.stringify({ state: { settings: olderSettings }, version: 1 }))
+    useSettingsStore.persist.rehydrate()
+    expect(useSettingsStore.getState().settings).toEqual({ ...DEFAULT_SETTINGS, focusMinutes: 40 })
+  })
+
   it.each([
     ['a wrong field type', '{"state":{"settings":{"focusMinutes":"lots"}},"version":1}'],
     ['text that is not JSON', 'not json'],

@@ -109,6 +109,8 @@ export const copy = {
     notificationsBlocked: 'Notifications are blocked in your browser settings.',
     theme: 'Theme',
     themes: { system: 'system', light: 'light', dark: 'dark' } satisfies Record<ThemePreference, string>,
+    showHints: 'Show hints',
+    showHintsDescription: 'Tips like "drag the ring to change".',
     clearAll: 'Clear all tasks and stats',
     shortcuts: 'Shortcuts',
     shortcutsKey: '?',

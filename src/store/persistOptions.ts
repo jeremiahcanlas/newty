@@ -9,6 +9,11 @@ interface ValidatedPersistConfig<State, Snapshot> {
   isSnapshot: (value: unknown) => value is Snapshot
   /** What to keep when saved data is from a version this app doesn't know. */
   emptySnapshot: () => Snapshot
+  /**
+   * Runs on saved data before the guard: fills in fields added since it was saved, so
+   * adding a field doesn't make the guard throw away everything saved before it.
+   */
+  fillMissing?: (persisted: unknown) => unknown
 }
 
 /**
@@ -25,6 +30,9 @@ export function validatedPersistOptions<State, Snapshot>(
     partialize: config.partialize,
     // No older versions exist yet, so any mismatch is unknown data: start from defaults.
     migrate: () => config.emptySnapshot(),
-    merge: (persisted, current) => (config.isSnapshot(persisted) ? { ...current, ...persisted } : current),
+    merge: (persisted, current) => {
+      const filled = config.fillMissing ? config.fillMissing(persisted) : persisted
+      return config.isSnapshot(filled) ? { ...current, ...filled } : current
+    },
   }
 }

@@ -13,7 +13,7 @@ const STATUSES: TimerStatus[] = ['ready', 'running', 'paused']
 const SAMPLE_STATUSES: SampleStatus[] = ['none', 'showing', 'removed']
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
@@ -44,7 +44,8 @@ export function isSettings(value: unknown): value is Settings {
     typeof value.autoStartFocus === 'boolean' &&
     isNumberInRange(value.chimeVolume, CHIME_VOLUME_LIMITS.min, CHIME_VOLUME_LIMITS.max) &&
     typeof value.notificationsEnabled === 'boolean' &&
-    isOneOf(THEME_PREFERENCES, value.theme)
+    isOneOf(THEME_PREFERENCES, value.theme) &&
+    typeof value.showHints === 'boolean'
   )
 }
 

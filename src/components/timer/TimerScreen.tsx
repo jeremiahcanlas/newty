@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { copy } from '../../content/copy'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
@@ -12,12 +13,15 @@ export function TimerScreen() {
   const { timer, remainingMs, clock, primaryLabel, runPrimaryAction, reset, skip } = useTimerControls()
   const focusMinutes = useSettingsStore((state) => state.settings.focusMinutes)
   const longBreakEvery = useSettingsStore((state) => state.settings.longBreakEvery)
+  const showHints = useSettingsStore((state) => state.settings.showHints)
   const updateSettings = useSettingsStore((state) => state.updateSettings)
   const currentTask = useTasksStore((state) => state.tasks.find((task) => task.id === state.currentTaskId))
 
   const isBreak = timer.phase !== 'focus'
   const hasStarted = timer.status !== 'ready'
   const isRunning = timer.status === 'running'
+  // Component state, not saved: the hint fades once the ring is used and returns next visit.
+  const [hasUsedRing, setHasUsedRing] = useState(false)
 
   useDocumentTitle(hasStarted ? copy.documentTitle(clock, timer.phase) : copy.appName)
 
@@ -47,7 +51,10 @@ export function TimerScreen() {
           remainingMs={remainingMs}
           durationMs={timer.durationMs}
           focusMinutes={focusMinutes}
-          onFocusMinutesChange={(minutes) => updateSettings({ focusMinutes: minutes })}
+          onFocusMinutesChange={(minutes) => {
+            updateSettings({ focusMinutes: minutes })
+            setHasUsedRing(true)
+          }}
           size="large"
         >
           {/* Always rendered so it can fade: the outer box fades in and out with running,
@@ -71,7 +78,15 @@ export function TimerScreen() {
             >
               {clock}
             </p>
-            {!hasStarted && !isBreak && <p className="text-xs font-light text-muted">{copy.ring.dragHint}</p>}
+            {showHints && !hasStarted && !isBreak && (
+              // Faded rather than removed, so the clock above it doesn't shift.
+              <p
+                aria-hidden={hasUsedRing}
+                className={`text-xs font-light text-muted duration-700 motion-safe:transition-opacity ${hasUsedRing ? 'opacity-0' : 'opacity-100'}`}
+              >
+                {copy.ring.dragHint}
+              </p>
+            )}
           </div>
         </Ring>
 

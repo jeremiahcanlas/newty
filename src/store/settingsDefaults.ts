@@ -10,6 +10,8 @@ export interface Settings extends TimerSettings {
   chimeVolume: number
   notificationsEnabled: boolean
   theme: ThemePreference
+  /** Tips such as "drag the ring to change". Off means off for good. */
+  showHints: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -22,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   chimeVolume: 0.6,
   notificationsEnabled: false,
   theme: 'system',
+  showHints: true,
 }
 
 export const TIMER_SETTING_KEYS: Array<keyof TimerSettings> = [

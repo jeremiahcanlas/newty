@@ -10,6 +10,7 @@ describe('isSettings', () => {
   it.each([
     ['a wrong type', { ...DEFAULT_SETTINGS, focusMinutes: 'lots' }],
     ['an unknown theme', { ...DEFAULT_SETTINGS, theme: 'neon' }],
+    ['a non-boolean hints switch', { ...DEFAULT_SETTINGS, showHints: 'yes' }],
     ['an out-of-range length', { ...DEFAULT_SETTINGS, focusMinutes: 500 }],
     ['a missing field', { focusMinutes: 25 }],
     ['null', null],

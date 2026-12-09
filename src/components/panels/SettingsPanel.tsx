@@ -105,6 +105,12 @@ export function SettingsPanel({ onShowShortcuts }: SettingsPanelProps) {
           onChange={handleNotificationsChange}
         />
         <ThemeSwitch value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
+        <Switch
+          label={copy.settings.showHints}
+          checked={settings.showHints}
+          hint={copy.settings.showHintsDescription}
+          onChange={(showHints) => updateSettings({ showHints })}
+        />
       </SettingsGroup>
 
       <div className="flex items-center justify-between gap-4 text-xs">

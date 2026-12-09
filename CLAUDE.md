@@ -20,6 +20,7 @@ Vite 8, React 19, TypeScript 7 (strict), Tailwind CSS 4, Zustand 5, Vitest 5 wit
 - **Copy** lives in `src/content/copy.ts`, and sample data in `src/content/sample.ts`. Components don't hardcode strings.
 - **Rules** (timer, stats, dates) are plain functions in `src/timer/` and `src/stats/`, tested without React.
 - **State** lives in small Zustand stores in `src/store/`.
+- **Adding a setting** needs no version bump: add it to `Settings`, `DEFAULT_SETTINGS` and the `isSettings` guard. The settings store's `fillMissing` fills the new field with its default in data saved before it existed. Without that step, the guard would reject the old data and reset every setting.
 - **Saved data has a version** (`STORAGE_VERSION` in `src/store/persistOptions.ts`). Today `migrate` resets any mismatch to defaults, which is only safe while v1 is the only version. Before the first bump, make sure a tab still running old code can't read newer data as unknown and overwrite it: refuse to migrate or write over a newer version, and reload instead. An open tab keeps running the old build until it reloads.
 - **Tests** import `describe`, `it`, `expect` and `vi` from `vitest` explicitly; globals are off.
 - **Theme** is the `dark` class on `<html>`, set by `src/hooks/useTheme.ts`. An inline script in `index.html` applies the same rule before first paint so dark mode doesn't flash light; change both together.

@@ -1,7 +1,8 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useSettingsStore } from '../../store/settingsStore'
 import { useTimerStore } from '../../store/timerStore'
 import { resetStores } from '../../test/resetStores'
 import { TimerScreen } from './TimerScreen'
@@ -136,5 +137,35 @@ describe('TimerScreen', () => {
     await user.click(screen.getByRole('textbox', { name: 'scratch' }))
     await user.keyboard(' ')
     expect(timer().timer.status).toBe('ready')
+  })
+})
+
+describe('TimerScreen drag hint', () => {
+  const hint = () => screen.getByText('drag the ring to change')
+
+  it('fades out for the rest of the visit once the ring is used', async () => {
+    const user = renderScreen()
+    expect(hint()).toHaveClass('opacity-100')
+    expect(hint()).toHaveClass('motion-safe:transition-opacity')
+
+    screen.getByRole('slider', { name: 'focus length' }).focus()
+    await user.keyboard('{ArrowUp}')
+    expect(hint()).toHaveClass('opacity-0')
+    expect(hint()).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('shows again on the next visit', async () => {
+    const user = renderScreen()
+    screen.getByRole('slider', { name: 'focus length' }).focus()
+    await user.keyboard('{ArrowUp}')
+    cleanup()
+    renderScreen()
+    expect(hint()).toHaveClass('opacity-100')
+  })
+
+  it('stays away when hints are turned off in settings', () => {
+    useSettingsStore.getState().updateSettings({ showHints: false })
+    renderScreen()
+    expect(screen.queryByText('drag the ring to change')).not.toBeInTheDocument()
   })
 })

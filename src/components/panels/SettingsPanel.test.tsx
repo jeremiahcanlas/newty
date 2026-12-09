@@ -105,6 +105,17 @@ describe('SettingsPanel switches', () => {
   })
 })
 
+describe('SettingsPanel hints', () => {
+  it('shows hints by default and turns them off for good', async () => {
+    const { user } = renderSettings()
+    const hintsSwitch = screen.getByRole('switch', { name: 'Show hints' })
+    expect(hintsSwitch).toBeChecked()
+    expect(hintsSwitch).toHaveAccessibleDescription('Tips like "drag the ring to change".')
+    await user.click(hintsSwitch)
+    expect(settings().showHints).toBe(false)
+  })
+})
+
 describe('SettingsPanel notifications', () => {
   it('is disabled, with a reason, where the browser has no notifications', () => {
     vi.stubGlobal('Notification', undefined)
