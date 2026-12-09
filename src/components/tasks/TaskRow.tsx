@@ -6,13 +6,13 @@ import { CrossIcon } from '../icons/CrossIcon'
 import { PencilIcon } from '../icons/PencilIcon'
 import { TaskSessionDots } from './TaskSessionDots'
 import { TaskTitleEditor } from './TaskTitleEditor'
+import { FOCUS_RING } from '../focusRing'
 
 interface TaskRowProps {
   task: Task
   isCurrent: boolean
 }
 
-const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 // With a mouse, edit and delete appear on hover or keyboard focus to keep the list calm.
 // Touch screens have no hover, so there they always show.
 const ROW_ACTIONS =

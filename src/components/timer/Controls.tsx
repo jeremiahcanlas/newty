@@ -1,4 +1,5 @@
 import { copy } from '../../content/copy'
+import { FOCUS_RING } from '../focusRing'
 
 interface ControlsProps {
   primaryLabel: string
@@ -9,7 +10,6 @@ interface ControlsProps {
   onSkip(): void
 }
 
-const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 const QUIET_BUTTON = `rounded px-2 py-2 text-xs font-light text-muted transition-colors hover:text-text ${FOCUS_RING}`
 
 export function Controls({ primaryLabel, showSessionControls, onPrimary, onReset, onSkip }: ControlsProps) {

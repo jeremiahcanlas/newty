@@ -3,6 +3,7 @@ import { ClockText } from './ClockText'
 import { useSettingsStore } from '../../store/settingsStore'
 import { Ring } from '../ring/Ring'
 import { useTimerControls } from './useTimerControls'
+import { FOCUS_OUTLINE, FOCUS_RING } from '../focusRing'
 
 interface MiniTimerBarProps {
   /** The panel is fading out, so the bar fades out with it. */
@@ -27,7 +28,7 @@ export function MiniTimerBar({ isLeaving, onReturnToTimer }: MiniTimerBarProps) 
       <button
         type="button"
         onClick={onReturnToTimer}
-        className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        className={`absolute inset-0 ${FOCUS_OUTLINE} focus-visible:-outline-offset-2`}
       >
         <span className="sr-only">{copy.miniTimer.backToTimer}</span>
       </button>
@@ -46,7 +47,7 @@ export function MiniTimerBar({ isLeaving, onReturnToTimer }: MiniTimerBarProps) 
         type="button"
         onClick={runPrimaryAction}
         // relative: painted above the stretched button, so taps reach this one.
-        className="relative ml-auto rounded border border-line px-4 py-1.5 text-xs font-light tracking-wider text-text transition-colors hover:border-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className={`relative ml-auto rounded border border-line px-4 py-1.5 text-xs font-light tracking-wider text-text transition-colors hover:border-muted ${FOCUS_RING}`}
       >
         {primaryLabel}
       </button>

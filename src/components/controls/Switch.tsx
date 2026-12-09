@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { FOCUS_RING } from '../focusRing'
 
 interface SwitchProps {
   label: string
@@ -28,7 +29,7 @@ export function Switch({ label, checked, disabled = false, hint, onChange }: Swi
           aria-describedby={hint ? hintId : undefined}
           disabled={disabled}
           onClick={() => onChange(!checked)}
-          className="group relative h-4 w-7 shrink-0 rounded-full bg-tick transition-colors aria-checked:bg-chart disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+          className={`group relative h-4 w-7 shrink-0 rounded-full bg-tick transition-colors aria-checked:bg-chart disabled:opacity-40 ${FOCUS_RING} motion-reduce:transition-none`}
         >
           <span className="absolute top-0.5 left-0.5 size-3 rounded-full bg-muted transition-transform group-aria-checked:translate-x-3 group-aria-checked:bg-bg motion-reduce:transition-none" />
         </button>

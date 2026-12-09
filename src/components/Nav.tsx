@@ -1,6 +1,7 @@
 import { copy } from '../content/copy'
 import { PANEL_IDS, navButtonId, panelElementId } from './panelIds'
 import type { PanelId } from './panelIds'
+import { FOCUS_RING } from './focusRing'
 
 interface NavProps {
   openPanel: PanelId | null
@@ -22,7 +23,7 @@ export function Nav({ openPanel, onToggle }: NavProps) {
             onClick={() => onToggle(id)}
             className={[
               'rounded px-1 py-2 text-sm font-light transition-colors',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              FOCUS_RING,
               isOpen ? 'text-emphasis' : 'text-muted hover:text-text',
             ].join(' ')}
           >

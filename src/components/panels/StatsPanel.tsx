@@ -8,12 +8,13 @@ import { useSampleStore } from '../../store/sampleStore'
 import { useStatsStore } from '../../store/statsStore'
 import { FocusChart } from './FocusChart'
 import { FocusTable } from './FocusTable'
+import { FOCUS_RING } from '../focusRing'
 
 // A "1 day in a row" streak reads oddly and says nothing yet.
 const MIN_STREAK_SHOWN = 2
 
 const TEXT_BUTTON_CLASSES =
-  'self-start rounded text-xs font-light text-muted underline underline-offset-2 transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  `self-start rounded text-xs font-light text-muted underline underline-offset-2 transition-colors hover:text-text ${FOCUS_RING}`
 
 function summaryLine(streak: number, bestDay: ChartDay | undefined): string {
   const sentences: string[] = []

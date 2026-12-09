@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { copy } from '../../content/copy'
 import { panelElementId } from '../panelIds'
 import type { PanelId } from '../panelIds'
+import { FOCUS_OUTLINE, FOCUS_RING } from '../focusRing'
 
 interface PanelProps {
   id: PanelId
@@ -31,14 +32,14 @@ export function Panel({ id, title, onClose, children }: PanelProps) {
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
-          className="rounded text-lg font-extralight tracking-wide text-wordmark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className={`rounded text-lg font-extralight tracking-wide text-wordmark ${FOCUS_OUTLINE} focus-visible:outline-offset-4`}
         >
           {title}
         </h2>
         <button
           type="button"
           onClick={onClose}
-          className="rounded px-1 py-1 text-xs font-light text-muted transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className={`rounded px-1 py-1 text-xs font-light text-muted transition-colors hover:text-text ${FOCUS_RING}`}
         >
           {copy.panel.close}
         </button>

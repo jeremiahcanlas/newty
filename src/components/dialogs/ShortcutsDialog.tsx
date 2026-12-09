@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { copy } from '../../content/copy'
 import { Kbd } from '../controls/Kbd'
 import { Dialog } from './Dialog'
+import { FOCUS_RING } from '../focusRing'
 
 interface ShortcutsDialogProps {
   open: boolean
@@ -25,7 +26,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
         <button
           type="button"
           onClick={onClose}
-          className="rounded px-1 py-1 text-xs text-muted transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className={`rounded px-1 py-1 text-xs text-muted transition-colors hover:text-text ${FOCUS_RING}`}
         >
           {copy.dialog.close}
         </button>

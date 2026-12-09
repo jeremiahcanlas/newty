@@ -1,6 +1,5 @@
 import type { AutoStart, Phase, TimerSettings, TimerState } from './types'
-
-const MS_PER_MINUTE = 60_000
+import { MS_PER_MINUTE } from './units'
 
 const PHASE_MINUTES: Record<Phase, keyof TimerSettings> = {
   focus: 'focusMinutes',

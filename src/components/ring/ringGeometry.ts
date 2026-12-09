@@ -1,5 +1,6 @@
 import { SETTING_LIMITS } from '../../store/settingsDefaults'
 import type { Phase } from '../../timer/types'
+import { MS_PER_MINUTE } from '../../timer/units'
 
 // Angles are in degrees with 0° at 12 o'clock, increasing clockwise, like a clock face.
 
@@ -8,7 +9,6 @@ export const FOCUS_SCALE_MINUTES = 60
 const FULL_TURN = 360
 const HALF_TURN = 180
 const DEGREES_PER_MINUTE = FULL_TURN / FOCUS_SCALE_MINUTES
-const MS_PER_MINUTE = 60_000
 /** A drag that crosses 12 o'clock from within this many minutes of either end stops at that end. */
 const WRAP_ZONE_MINUTES = 15
 const SVG_DECIMALS = 1_000

@@ -4,6 +4,7 @@ import { copy } from '../../content/copy'
 import { useTasksStore } from '../../store/tasksStore'
 import { TaskRow } from '../tasks/TaskRow'
 import { TASK_TITLE_MAX_LENGTH } from '../tasks/taskLimits'
+import { FOCUS_RING } from '../focusRing'
 
 export function TasksPanel() {
   const tasks = useTasksStore((state) => state.tasks)
@@ -29,7 +30,7 @@ export function TasksPanel() {
           maxLength={TASK_TITLE_MAX_LENGTH}
           aria-label={copy.tasks.addLabel}
           placeholder={copy.tasks.addLabel}
-          className="w-full rounded-sm border-b border-tick bg-transparent py-2 text-sm font-light text-text placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className={`w-full rounded-sm border-b border-tick bg-transparent py-2 text-sm font-light text-text placeholder:text-muted ${FOCUS_RING}`}
         />
       </form>
 
@@ -47,7 +48,7 @@ export function TasksPanel() {
         <button
           type="button"
           onClick={clearDone}
-          className="self-start rounded px-1 py-1 text-xs font-light text-muted transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className={`self-start rounded px-1 py-1 text-xs font-light text-muted transition-colors hover:text-text ${FOCUS_RING}`}
         >
           {copy.tasks.clearDone}
         </button>

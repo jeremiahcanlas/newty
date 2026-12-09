@@ -1,6 +1,7 @@
 import { copy } from '../../content/copy'
 import { formatDuration, weekdayLong, weekdayNarrow } from '../../stats/format'
 import type { ChartDay } from '../../stats/stats'
+import { FOCUS_RING } from '../focusRing'
 
 export type TooltipAlignment = 'start' | 'center' | 'end'
 
@@ -37,7 +38,7 @@ export function FocusBar({ day, heightPercent, showValue, isActive, tooltipAlign
           onFocus={onShowDetails}
           onBlur={onHideDetails}
           onClick={onShowDetails}
-          className="flex h-full w-full cursor-default flex-col items-center justify-end rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className={`flex h-full w-full cursor-default flex-col items-center justify-end rounded-sm ${FOCUS_RING}`}
         >
           {showValue && (
             <span data-testid="bar-value" className="mb-1 text-2xs text-text tabular-nums">

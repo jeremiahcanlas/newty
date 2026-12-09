@@ -6,8 +6,8 @@ import { useTasksStore } from '../store/tasksStore'
 import { useTimerStore } from '../store/timerStore'
 import { isDue } from '../timer/timerRules'
 import type { AutoStart } from '../timer/types'
+import { MS_PER_MINUTE } from '../timer/units'
 
-const MS_PER_MINUTE = 60_000
 const NO_AUTO_START: AutoStart = { breaks: false, focus: false }
 
 /**

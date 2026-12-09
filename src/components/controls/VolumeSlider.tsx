@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { KeyboardEvent, SyntheticEvent } from 'react'
 import { CHIME_VOLUME_LIMITS } from '../../store/settingsDefaults'
+import { FOCUS_OUTLINE } from '../focusRing'
 
 interface VolumeSliderProps {
   label: string
@@ -39,7 +40,7 @@ export function VolumeSlider({ label, value, onChange, onRelease }: VolumeSlider
         onChange={(event) => onChange(Number(event.target.value))}
         onPointerUp={release}
         onKeyUp={handleKeyUp}
-        className="w-28 cursor-pointer accent-chart focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+        className={`w-28 cursor-pointer accent-chart ${FOCUS_OUTLINE} focus-visible:outline-offset-4`}
       />
     </div>
   )

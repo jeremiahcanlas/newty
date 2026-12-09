@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { copy } from '../../content/copy'
 import { TASK_TITLE_MAX_LENGTH } from './taskLimits'
+import { FOCUS_RING } from '../focusRing'
 
 interface TaskTitleEditorProps {
   title: string
@@ -47,7 +48,7 @@ export function TaskTitleEditor({ title, onFinish }: TaskTitleEditorProps) {
       onChange={(event) => setDraft(event.target.value)}
       onKeyDown={handleKeyDown}
       onBlur={() => finish(draft, false)}
-      className="min-w-0 flex-1 rounded-sm border-b border-focus bg-transparent py-0.5 text-sm font-light text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className={`min-w-0 flex-1 rounded-sm border-b border-focus bg-transparent py-0.5 text-sm font-light text-text ${FOCUS_RING}`}
     />
   )
 }

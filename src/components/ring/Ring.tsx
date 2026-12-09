@@ -4,6 +4,7 @@ import { copy } from '../../content/copy'
 import { SETTING_LIMITS } from '../../store/settingsDefaults'
 import type { Phase, TimerStatus } from '../../timer/types'
 import { angleToMinutes, arcSweepDegrees, clampFocusMinutes, describeArc, dragMinutes, pointerAngle, pointerDistance, polarToCartesian } from './ringGeometry'
+import { FOCUS_OUTLINE } from '../focusRing'
 
 export type RingSize = 'large' | 'mini'
 
@@ -163,7 +164,7 @@ export function Ring({
         shape.sizeClass,
         // Only claim touch gestures while the ring is draggable, so the page still scrolls otherwise.
         isAdjustable ? 'cursor-grab touch-none active:cursor-grabbing' : '',
-        'focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring',
+        `${FOCUS_OUTLINE} focus-visible:outline-offset-8`,
       ].join(' ')}
     >
       <svg viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`} className="absolute inset-0 overflow-visible" aria-hidden="true">
