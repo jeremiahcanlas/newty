@@ -44,7 +44,11 @@ export function FocusChart({ days, bestKey }: FocusChartProps) {
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-35">
           <div className="absolute inset-x-0 bottom-0 border-t border-track" />
           {gridlines.map((minutes) => (
-            <div key={minutes} className="absolute inset-x-0 border-t border-track" style={{ bottom: `${heightPercent(minutes)}%` }}>
+            <div
+              key={minutes}
+              className="absolute inset-x-0 bottom-[calc(var(--gridline-percent)*1%)] border-t border-track"
+              style={{ '--gridline-percent': heightPercent(minutes) }}
+            >
               <span className="absolute right-0 bottom-0.5 text-2xs text-muted tabular-nums">{minutes}</span>
             </div>
           ))}
