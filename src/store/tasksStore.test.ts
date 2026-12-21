@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { makeTask } from '../test/factories'
 import { resetStores } from '../test/resetStores'
 import { useTasksStore } from './tasksStore'
-import type { Task } from './tasksStore'
 
 beforeEach(resetStores)
 
-const sampleTask: Task = { id: 's1', title: 'sample', done: false, sessions: 2, createdAt: 1, sample: true }
+const sampleTask = makeTask({ id: 's1', title: 'sample', sessions: 2, sample: true })
 
 function state() {
   return useTasksStore.getState()

@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { makeTask } from '../test/factories'
 import { resetStores } from '../test/resetStores'
+import { STORAGE_VERSION } from './persistOptions'
+import { STORAGE_KEYS } from './storageKeys'
 import { startTabSync } from './syncAcrossTabs'
 import { useTasksStore } from './tasksStore'
 
@@ -15,11 +18,11 @@ afterEach(() => stopTabSync())
 describe('tab sync', () => {
   it('loads changes another tab saved', () => {
     const snapshot = {
-      tasks: [{ id: 't1', title: 'from other tab', done: false, sessions: 0, createdAt: 1, sample: false }],
+      tasks: [makeTask({ title: 'from other tab' })],
       currentTaskId: 't1',
     }
-    localStorage.setItem('newty:tasks', JSON.stringify({ state: snapshot, version: 1 }))
-    window.dispatchEvent(new StorageEvent('storage', { key: 'newty:tasks' }))
+    localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify({ state: snapshot, version: STORAGE_VERSION }))
+    window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEYS.tasks }))
 
     expect(useTasksStore.getState().tasks[0].title).toBe('from other tab')
     expect(useTasksStore.getState().currentTaskId).toBe('t1')

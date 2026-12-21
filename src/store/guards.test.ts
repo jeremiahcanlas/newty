@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isSettings, isStatsSnapshot, isTasksSnapshot, isTimerState } from './guards'
+import { makeTask } from '../test/factories'
 import { DEFAULT_SETTINGS } from './settingsDefaults'
 
 describe('isSettings', () => {
@@ -41,7 +42,7 @@ describe('isTimerState', () => {
 })
 
 describe('isTasksSnapshot', () => {
-  const task = { id: 't1', title: 'write', done: false, sessions: 0, createdAt: 1, sample: false }
+  const task = makeTask()
 
   it('accepts a valid list', () => {
     expect(isTasksSnapshot({ tasks: [task], currentTaskId: 't1' })).toBe(true)
